@@ -15,6 +15,11 @@ Designed for everyday readers and students with plain-English vaccine names, gen
 - **Accessible by default:** WCAG 2.1 AA contrast, colorblind-safe single blue accent + neutral inks (no red–green traffic lights), and keyboard-navigable controls.
 - **Data honesty:** Missing values are never interpolated or guessed (`connectgaps: false`) and every chart uses a fixed 0–100% scale.
 
+## Data Files
+
+- **[`data/raw/`](./data/raw/):** Unmodified source datasets (`global-vaccination-coverage.csv` — `9,473 × 12` wide, `global-vaccination-coverage.metadata.json`, WHO GHO `country_who_region.csv`, and SHA-256 `MANIFEST.json`).
+- **[`public/data/`](./public/data/):** The exact same underlying values restructured via [`scripts/export_data.py`](./scripts/export_data.py) into `229` fast-loading static JSON shards (`meta.json`, `219` per-entity `series/*.json`, and `9` per-vaccine `matrix/*.json`, `1.62 MB` total) so the Next.js app runs on Vercel with zero backend or database.
+
 ## Run Locally
 
 ```bash

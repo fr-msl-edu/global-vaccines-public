@@ -8,12 +8,14 @@ This document details the four-stage data preparation pipeline that transforms r
 
 ## Stage 1 · Acquisition
 
-### 1.1 Primary Data Sources
+### 1.1 Primary Data Sources (Stored in [`data/raw/`](../data/raw/))
 
 | Asset | Source & Version | Acquisition Date | File Size | SHA-256 Checksum |
 |---|---|---|---|---|
-| **Childhood Vaccination Coverage (`global-vaccination-coverage.csv`)** | WHO & UNICEF Estimates of National Immunization Coverage (WUENIC), 2025 Revision (released 15 July 2026); UN World Population Prospects (2024), processed by Our World in Data (`lastUpdated: 2026-10-05`) | 2026-12-07 | `387,905` bytes | `32f09024bfd9eed4325d646bf12764446420c60506273bddb6f7338e5e2635e6` |
-| **WHO Regional Taxonomy (`country_who_region.csv`)** | World Health Organization Global Health Observatory (GHO) API (`DIMENSION/COUNTRY/DimensionValues`) | 2026-12-07 | `195` mapped countries (`100%` coverage) | `ce7076d9f2aa9ea06f294562677d4a46442437d16386990df5e0f7f7ba6acdaf` |
+| **[`global-vaccination-coverage.csv`](../data/raw/global-vaccination-coverage.csv)** | WHO & UNICEF Estimates of National Immunization Coverage (WUENIC), 2025 Revision (released 15 July 2026); UN World Population Prospects (2024), processed by Our World in Data (`lastUpdated: 2026-10-05`) | 2026-12-07 | `387,905` bytes (`9,473 × 12`) | `32f09024bfd9eed4325d646bf12764446420c60506273bddb6f7338e5e2635e6` |
+| **[`global-vaccination-coverage.metadata.json`](../data/raw/global-vaccination-coverage.metadata.json)** | Our World in Data column definitions, citations, and WUENIC 2025 revision metadata | 2026-12-07 | `22,993` bytes | `1b2009703716620c6e76bbf23a989867a93b65b9eaa5df85e07536b1aaf9db3f` |
+| **[`country_who_region.csv`](../data/raw/country_who_region.csv)** | World Health Organization Global Health Observatory (GHO) API (`DIMENSION/COUNTRY/DimensionValues`) | 2026-12-07 | `7,556` bytes (`195/195` countries) | `ce7076d9f2aa9ea06f294562677d4a46442437d16386990df5e0f7f7ba6acdaf` |
+| **[`MANIFEST.json`](../data/raw/MANIFEST.json)** | Cryptographic provenance manifest recording source URLs, timestamps, byte sizes, and SHA-256 checksums | 2026-12-07 | `1,383` bytes | `394fcbdede42bc8ad6c3e2b3ae46bba8048ffd5610c8388b793fdc574fb1b01b` |
 
 ### 1.2 Wide Source Schema (Course Size Verification)
 

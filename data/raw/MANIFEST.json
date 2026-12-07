@@ -1,0 +1,32 @@
+{
+  "snapshot": "global-vaccination-coverage",
+  "version": "1.1.0",
+  "files": [
+    {
+      "name": "global-vaccination-coverage.csv",
+      "bytes": 387905,
+      "sha256": "32f09024bfd9eed4325d646bf12764446420c60506273bddb6f7338e5e2635e6"
+    },
+    {
+      "name": "global-vaccination-coverage.metadata.json",
+      "bytes": 22993,
+      "sha256": "1b2009703716620c6e76bbf23a989867a93b65b9eaa5df85e07536b1aaf9db3f"
+    },
+    {
+      "name": "country_who_region.csv",
+      "bytes": 7556,
+      "sha256": "ce7076d9f2aa9ea06f294562677d4a46442437d16386990df5e0f7f7ba6acdaf",
+      "source_url": "https://ghoapi.azureedge.net/api/DIMENSION/COUNTRY/DimensionValues",
+      "accessed": "2026-12-07"
+    }
+  ],
+  "source_url": "https://ourworldindata.org/grapher/global-vaccination-coverage?v=1&csvType=full&useColumnShortNames=false",
+  "downloaded": "2026-12-07",
+  "owid_last_updated": "2026-10-05",
+  "upstream_citation_verbatim": "WHO/UNICEF Estimates of National Immunization Coverage (WUENIC), 2025 Revision (released 15 July 2026), data from 1980-2025 (Pol3 historical series 1980-2024).",
+  "citation": "WHO & UNICEF (2026); UN, World Population Prospects (2024) - processed by Our World in Data",
+  "licenses": {
+    "WUENIC": "WHO terms of use: https://www.who.int/about/policies/terms-of-use",
+    "UN_WPP": "CC BY 3.0 IGO: https://population.un.org/wpp/downloads/"
+  }
+}
