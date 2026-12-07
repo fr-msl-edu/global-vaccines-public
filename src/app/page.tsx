@@ -1,69 +1,30 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import fs from "node:fs";
+import path from "node:path";
 
-export default function Home() {
+import { PublicExplorer } from "@/components/PublicExplorer";
+import type { EntitySeriesPayload, MatrixPayload, MetaPayload } from "@/lib/types";
+
+export default function HomePage() {
+  const dataDir = path.join(process.cwd(), "public", "data");
+  const meta = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "meta.json"), "utf-8"),
+  ) as MetaPayload;
+  const world = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "series", `${meta.worldEntityId}.json`), "utf-8"),
+  ) as EntitySeriesPayload;
+  const initialCountry = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "series", "USA.json"), "utf-8"),
+  ) as EntitySeriesPayload;
+  const initialMatrixDtp3 = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "matrix", "DTP3.json"), "utf-8"),
+  ) as MatrixPayload;
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <PublicExplorer
+      meta={meta}
+      world={world}
+      initialCountry={initialCountry}
+      initialMatrixDtp3={initialMatrixDtp3}
+    />
   );
 }

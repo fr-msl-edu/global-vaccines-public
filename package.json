@@ -10,11 +10,13 @@
   },
   "dependencies": {
     "next": "16.5.1",
+    "plotly.js-dist-min": "^4.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/plotly.js-dist-min": "^2.3.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

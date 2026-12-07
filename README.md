@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Global Childhood Vaccination Coverage (1980–2025) — Public Edition
 
-## Getting Started
+A calm, beginner-friendly visual guide to global childhood immunization built with **Next.js + Plotly.js** for zero-config deployment on **Vercel**.
 
-First, run the development server:
+Designed for everyday readers and students with plain-English vaccine names, generous whitespace, and three focused sections — while remaining backed by the full WHO/UNICEF WUENIC 2025 dataset (**9,473 country-year rows × 12 columns / 85,257 observations across 195 countries and 9 vaccines**).
+
+## Sections
+
+1. **The Big Picture (1980–2025):** One clean trend chart at a time with plain-English vaccine descriptions, the 90% global goal, and 3 clear takeaway cards.
+2. **Look Up Any Country:** Simple country search and quick picks showing a plain-English summary, a **Country vs. World average** trend line, and 0–100% progress bars across all 9 childhood vaccines.
+3. **Around the World:** Clickable WHO region summary cards and a clean, searchable country list sorted by *Needs most support*, *Highest coverage*, or *A–Z*.
+
+## Design Principles
+
+- **Accessible by default:** WCAG 2.1 AA contrast, colorblind-safe single blue accent + neutral inks (no red–green traffic lights), and keyboard-navigable controls.
+- **Data honesty:** Missing values are never interpolated or guessed (`connectgaps: false`) and every chart uses a fixed 0–100% scale.
+
+## Run Locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy to Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Import `fr-msl-edu/global-vaccines-public` on https://vercel.com/new.
+2. Keep the default Next.js build settings (`npm run build`). No environment variables or backend server needed.
