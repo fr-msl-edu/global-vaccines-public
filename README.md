@@ -28,3 +28,18 @@ Open http://localhost:3000.
 
 1. Import `fr-msl-edu/global-vaccines-public` on https://vercel.com/new.
 2. Keep the default Next.js build settings (`npm run build`). No environment variables or backend server needed.
+
+## Documentation & Academic Manuscript
+
+Full portfolio documentation and the submission-ready manuscript live in [`docs/`](./docs/README.md):
+
+- **[Academic Manuscript](./docs/manuscript.md)** — Complete synthesis paper covering brief, data preparation, visual encoding, interaction, annotations, color accessibility, architecture, and evaluation.
+- **[Documentation Index & Rubric Matrix](./docs/README.md)** — Traceability matrix mapping every course requirement to its document and source module.
+- **[01 · Visualization Brief](./docs/01-visualization-brief.md)** — Audience, purpose, constraints, deliverables, and success criteria.
+- **[02 · Data Preparation Pipeline](./docs/02-data-preparation.md)** — Acquisition, examination, transformation, and exploration (`9,473 × 12` wide / `85,257` long).
+- **[03 · Data Representation & Visual Encoding](./docs/03-visual-encoding.md)** — Variable-to-mark/channel/chart specifications and trade-offs.
+- **[04 · Interaction Specification Sheet](./docs/04-interaction-spec.md)** — *What, Why, How* matrix for all 10 prototype interactions.
+- **[05 · Annotations & Source Transparency](./docs/05-annotations-and-transparency.md)** — Context, emphasis, non-causal framing, and verified WHO citations.
+- **[06 · Color Theory & Palette Design Worksheet](./docs/06-color-and-palette-worksheet.md)** — Verified WCAG 2.1 AA/AAA contrast audit plus categorical & sequential worksheets.
+- **[07 · Visualization Project Plan](./docs/07-project-plan.md)** — Tasks, milestones, roles, and evaluation criteria.
+
