@@ -47,4 +47,5 @@ Full portfolio documentation and the submission-ready manuscript live in [`docs/
 - **[05 · Annotations & Source Transparency](./docs/05-annotations-and-transparency.md)** — Context, emphasis, non-causal framing, and verified WHO citations.
 - **[06 · Color Theory & Palette Design Worksheet](./docs/06-color-and-palette-worksheet.md)** — Verified WCAG 2.1 AA/AAA contrast audit plus categorical & sequential worksheets.
 - **[07 · Visualization Project Plan](./docs/07-project-plan.md)** — Tasks, milestones, roles, and evaluation criteria.
+- **[08 · Student DIY Build & Tech Stack Guide](./docs/08-student-diy-guide.md)** — Full step-by-step tutorial and free student-friendly tech stacks/services to build and deploy a project like this on your own.
 
