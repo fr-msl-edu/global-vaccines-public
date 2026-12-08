@@ -121,6 +121,50 @@ export const FEATURED_COUNTRIES: { id: string; label: string }[] = [
   { id: "KEN", label: "Kenya" },
 ];
 
+/** Plain-English inline hover definitions for key public-health and data terms. */
+export const PUBLIC_GLOSSARY: Record<string, { term: string; definition: string }> = {
+  wuenic: {
+    term: "WHO & UNICEF Estimates (WUENIC)",
+    definition:
+      "Annual modelled national vaccination estimates published by WHO and UNICEF combining country health records, household surveys, and expert review. National values are capped at 99%.",
+  },
+  globalGoal: {
+    term: "90% Global Goal (WHO IA2030)",
+    definition:
+      "Under the World Health Organization's Immunization Agenda 2030, countries aim to reach at least 90% of infants with essential childhood vaccines.",
+  },
+  oneYearOlds: {
+    term: "Share of Vaccinated One-Year-Olds",
+    definition:
+      "The estimated percentage of surviving infants (around age 1) who completed the recommended dose(s) of a vaccine in a given year, always shown on a fixed 0–100% scale.",
+  },
+  notInterpolated: {
+    term: "Unreported Gaps (No Interpolation)",
+    definition:
+      "When a country has no estimate for a year, we leave an honest break or show 'Not reported' instead of drawing a straight line or guessing missing numbers.",
+  },
+  worldAverage: {
+    term: "World Average (Population-Weighted)",
+    definition:
+      "Global coverage across all babies worldwide, weighted by each country's infant population — so more populous countries carry more weight in the global figure.",
+  },
+  pol3Historical: {
+    term: "Historical Polio Series (1980–2024)",
+    definition:
+      "Our World in Data's 3-dose polio (Pol3) historical series runs through 2024, so 2024 is shown here as the latest available year for Polio.",
+  },
+  whoRegion: {
+    term: "WHO Regions (6 Global Groups)",
+    definition:
+      "The six official geographic regions used by the World Health Organization — Africa, Americas, Eastern Mediterranean, Europe, South-East Asia, and Western Pacific — covering all 195 countries.",
+  },
+  countryAvg: {
+    term: "Unweighted Country Average",
+    definition:
+      "The simple average across reporting countries in a region where every nation counts equally, keeping smaller countries visible alongside larger ones.",
+  },
+};
+
 export function getLatestPoint(
   series: AntigenSeriesData | undefined,
 ): { year: number; value: number } | null {

@@ -11,12 +11,14 @@ import {
   getLatestPoint,
   getValueAtYear,
   PUBLIC_COLORS,
+  PUBLIC_GLOSSARY,
   VACCINE_BY_CODE,
   VACCINE_COPY,
 } from "@/lib/publicData";
 import type { EntitySeriesPayload, MatrixPayload, MetaPayload } from "@/lib/types";
 
 import { SimpleChart } from "./SimpleChart";
+import { TermTip } from "./TermTip";
 
 interface PublicExplorerProps {
   meta: MetaPayload;
@@ -460,7 +462,10 @@ export function PublicExplorer({
 
       {/* Quiet Editorial Hero */}
       <header className="hero">
-        <p className="eyebrow">WHO &amp; UNICEF Global Health Data · 1980–2025</p>
+        <p className="eyebrow">
+          <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> Global Health Data ·
+          1980–2025
+        </p>
         <h1 className="hero-title">How Many Babies Around the World Are Vaccinated?</h1>
         <p className="hero-lead">
           A simple look at 45 years of childhood immunization across 195 countries — where coverage
@@ -481,7 +486,8 @@ export function PublicExplorer({
               {attainment ? `${attainment[0]} of ${attainment[1]}` : "—"}
             </span>
             <span className="stat-desc">
-              countries reached the 90% global goal in {displayYear}
+              countries reached the{" "}
+              <TermTip {...PUBLIC_GLOSSARY.globalGoal}>90% global goal</TermTip> in {displayYear}
             </span>
           </div>
           <div className="stat-box">
@@ -505,8 +511,10 @@ export function PublicExplorer({
                 The big picture over time
               </h2>
               <p className="section-sub">
-                Choose a vaccine to see how the share of vaccinated one-year-olds has changed
-                worldwide. Gaps are never filled in or guessed.
+                Choose a vaccine to see how the share of{" "}
+                <TermTip {...PUBLIC_GLOSSARY.oneYearOlds}>vaccinated one-year-olds</TermTip> has
+                changed worldwide. Gaps are{" "}
+                <TermTip {...PUBLIC_GLOSSARY.notInterpolated}>never filled in or guessed</TermTip>.
               </p>
             </div>
           </div>
@@ -618,7 +626,8 @@ export function PublicExplorer({
                 Look up any country
               </h2>
               <p className="section-sub">
-                Pick a country to see how its vaccination rates compare with the world average.
+                Pick a country to see how its vaccination rates compare with the{" "}
+                <TermTip {...PUBLIC_GLOSSARY.worldAverage}>world average</TermTip>.
               </p>
             </div>
           </div>
@@ -709,7 +718,12 @@ export function PublicExplorer({
                     <div className="progress-meta">
                       <span className="progress-name">
                         {v.shortName}
-                        {v.code === "Pol3" && <span className="muted-tag"> (2024)</span>}
+                        {v.code === "Pol3" && (
+                          <span className="muted-tag">
+                            {" "}
+                            <TermTip {...PUBLIC_GLOSSARY.pol3Historical}>(2024)</TermTip>
+                          </span>
+                        )}
                       </span>
                       <span className="progress-val">
                         {val !== null ? `${Math.round(val)}%` : "Not reported"}
@@ -745,8 +759,9 @@ export function PublicExplorer({
                 Around the world in {displayYear}
               </h2>
               <p className="section-sub">
-                See how each region is doing for <strong>{vaccineInfo.shortName}</strong>, or
-                browse all {activeMatrix.countries.length} countries. Click any region to filter.
+                See how each <TermTip {...PUBLIC_GLOSSARY.whoRegion}>WHO region</TermTip> is doing
+                for <strong>{vaccineInfo.shortName}</strong>, or browse all{" "}
+                {activeMatrix.countries.length} countries. Click any region to filter.
               </p>
             </div>
           </div>
@@ -877,7 +892,8 @@ export function PublicExplorer({
       <footer className="site-footer">
         <p>{meta.citation}</p>
         <p className="footer-note">
-          Estimates are modelled by WHO &amp; UNICEF (WUENIC 2025 revision, 9,473 country-year
+          Estimates are modelled by WHO &amp; UNICEF (
+          <TermTip {...PUBLIC_GLOSSARY.wuenic}>WUENIC 2025 revision</TermTip>, 9,473 country-year
           records across 12 variables / 85,257 observations). Missing values are shown honestly as
           unreported and never interpolated.
         </p>
