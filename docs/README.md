@@ -38,3 +38,4 @@ Every requirement from the course portfolio and final project specification maps
 1. Start with **[manuscript.md](./manuscript.md)** for the complete, submission-ready academic paper synthesizing the entire project from brief to evaluation.
 2. Consult documents **[01](./01-visualization-brief.md)** through **[07](./07-project-plan.md)** for detailed worksheets, verification tables, contrast calculations, and engineering specifications.
 3. Follow **[08-student-diy-guide.md](./08-student-diy-guide.md)** for a full step-by-step tutorial and free student-friendly tech stack guide to build and deploy a similar visualization project from scratch.
+4. Reference **[09-glossary.md](./09-glossary.md)** for plain-English definitions of public health, data preparation, visualization, accessibility, and web-engineering terms used throughout the portfolio.

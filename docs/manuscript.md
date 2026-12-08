@@ -164,3 +164,9 @@ By separating **data completeness** from **interface complexity**, *Global Child
 8. Munzner, T. (2014). *Visualization Analysis and Design*. CRC Press.
 9. Shneiderman, B. (1996). The eyes have it: A task by data type taxonomy for information visualizations. *Proceedings of the IEEE Symposium on Visual Languages*, 336–343.
 10. World Wide Web Consortium (W3C). (2018). *Web Content Accessibility Guidelines (WCAG) 2.1*. Available at: https://www.w3.org/TR/WCAG21/
+
+---
+
+## Appendix · Definition of Terms
+
+For plain-English definitions of all immunization acronyms (`DTP3`–`IPV1`, `WUENIC`, `IA2030`), data preparation concepts (`obs_status`, SHA-256 provenance, non-interpolation), visualization theory, WCAG 2.1 / CVD accessibility metrics, and static web sharding terminology used in this manuscript, see **[09 · Definition of Terms & Glossary](./09-glossary.md)**.
