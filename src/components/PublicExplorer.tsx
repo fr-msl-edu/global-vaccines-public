@@ -47,6 +47,10 @@ export function PublicExplorer({
   const [listSearch, setListSearch] = useState("");
   const [listSort, setListSort] = useState<CountrySort>("needs_support");
   const [showAllCountries, setShowAllCountries] = useState(false);
+  const [countryBarYear, setCountryBarYear] = useState<number>(meta.yearMax);
+  const [isPlayingCountryBars, setIsPlayingCountryBars] = useState(false);
+  const [worldSnapshotYear, setWorldSnapshotYear] = useState<number>(meta.yearMax);
+  const [isPlayingWorld, setIsPlayingWorld] = useState(false);
   const [showRefs, setShowRefs] = useState(false);
   const [highlightedRefId, setHighlightedRefId] = useState<string | null>(null);
 
@@ -371,7 +375,60 @@ export function PublicExplorer({
   }, [countriesOnly, countrySearch, selectedCountryId]);
 
   // ---------------- Section 3: Region Summaries & Country Snapshot ----------------
-  const yearIdx = activeMatrix.years.indexOf(displayYear);
+  const activeAntigenMeta = meta.antigens.find((a) => a.code === selectedVaccine);
+  const worldSliderMin = activeAntigenMeta?.seriesStart ?? meta.yearMin;
+  const worldSliderMax = activeAntigenMeta?.seriesEnd ?? displayYear;
+  const effectiveWorldYear = Math.min(worldSliderMax, Math.max(worldSliderMin, worldSnapshotYear));
+  const yearIdx = activeMatrix.years.indexOf(effectiveWorldYear);
+
+  // Playback timer for Section 2 (All 9 vaccines bar chart)
+  useEffect(() => {
+    if (!isPlayingCountryBars) return;
+    const timer = window.setInterval(() => {
+      setCountryBarYear((prev) => {
+        if (prev >= meta.yearMax) {
+          setIsPlayingCountryBars(false);
+          return meta.yearMax;
+        }
+        return prev + 1;
+      });
+    }, 350);
+    return () => window.clearInterval(timer);
+  }, [isPlayingCountryBars, meta.yearMax]);
+
+  // Playback timer for Section 3 (Regions & country snapshot)
+  useEffect(() => {
+    if (!isPlayingWorld) return;
+    const timer = window.setInterval(() => {
+      setWorldSnapshotYear((prev) => {
+        const clamped = Math.min(worldSliderMax, Math.max(worldSliderMin, prev));
+        if (clamped >= worldSliderMax) {
+          setIsPlayingWorld(false);
+          return worldSliderMax;
+        }
+        return clamped + 1;
+      });
+    }, 350);
+    return () => window.clearInterval(timer);
+  }, [isPlayingWorld, worldSliderMin, worldSliderMax]);
+
+  const togglePlayCountryBars = () => {
+    if (isPlayingCountryBars) {
+      setIsPlayingCountryBars(false);
+    } else {
+      if (countryBarYear >= meta.yearMax) setCountryBarYear(meta.yearMin);
+      setIsPlayingCountryBars(true);
+    }
+  };
+
+  const togglePlayWorld = () => {
+    if (isPlayingWorld) {
+      setIsPlayingWorld(false);
+    } else {
+      if (effectiveWorldYear >= worldSliderMax) setWorldSnapshotYear(worldSliderMin);
+      setIsPlayingWorld(true);
+    }
+  };
 
   const regionStats = useMemo(() => {
     return meta.whoRegions.map((reg) => {
@@ -701,18 +758,75 @@ export function PublicExplorer({
             />
           </div>
 
-          {/* Simple 0–100% progress bars for all 9 vaccines in displayYear */}
+          {/* Simple 0–100% progress bars for all 9 vaccines with Year slider */}
           <div className="editorial-card">
-            <h3 className="card-heading">
-              All 9 childhood vaccines in {countryData.name} ({displayYear})
-            </h3>
+            <div className="card-head-row">
+              <h3 className="card-heading">
+                All 9 childhood vaccines in {countryData.name} ({countryBarYear})
+              </h3>
+              {countryBarYear !== meta.yearMax && (
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => {
+                    setIsPlayingCountryBars(false);
+                    setCountryBarYear(meta.yearMax);
+                  }}
+                >
+                  Reset to {meta.yearMax}
+                </button>
+              )}
+            </div>
             <p className="card-note">
               Each bar shows the share of one-year-olds vaccinated out of 100%. The vertical marker
-              shows the world average.
+              shows the world average. Press play or drag the slider to watch coverage change over
+              time.
             </p>
+            <div className="year-slider-bar">
+              <button
+                type="button"
+                className={isPlayingCountryBars ? "play-btn playing" : "play-btn"}
+                aria-label={
+                  isPlayingCountryBars
+                    ? "Pause year animation for 9 vaccines"
+                    : "Play year animation for 9 vaccines"
+                }
+                aria-pressed={isPlayingCountryBars}
+                onClick={togglePlayCountryBars}
+              >
+                {isPlayingCountryBars ? (
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                    <rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <polygon points="2.5,1.5 10.5,6 2.5,10.5" fill="currentColor" />
+                  </svg>
+                )}
+              </button>
+              <span className="year-bound">{meta.yearMin}</span>
+              <input
+                id="country-bar-year"
+                type="range"
+                className="year-slider"
+                min={meta.yearMin}
+                max={meta.yearMax}
+                step={1}
+                value={countryBarYear}
+                onChange={(e) => {
+                  setIsPlayingCountryBars(false);
+                  setCountryBarYear(Number(e.target.value));
+                }}
+                aria-label="Select year for all 9 childhood vaccines"
+              />
+              <span className="year-bound">{meta.yearMax}</span>
+              <span className="year-readout">{countryBarYear}</span>
+            </div>
             <div className="progress-list">
               {VACCINE_COPY.map((v) => {
-                const yr = v.code === "Pol3" ? 2024 : meta.yearMax;
+                const pol3Fallback = v.code === "Pol3" && countryBarYear > 2024;
+                const yr = pol3Fallback ? 2024 : countryBarYear;
                 const val = getValueAtYear(countryData, v.code, yr);
                 const wVal = getValueAtYear(world, v.code, yr);
                 const isSelected = v.code === selectedVaccine;
@@ -724,7 +838,7 @@ export function PublicExplorer({
                     <div className="progress-meta">
                       <span className="progress-name">
                         {v.shortName}
-                        {v.code === "Pol3" && (
+                        {pol3Fallback && (
                           <span className="muted-tag">
                             {" "}
                             <TermTip {...PUBLIC_GLOSSARY.pol3Historical}>(2024)</TermTip>
@@ -743,7 +857,7 @@ export function PublicExplorer({
                         <div
                           className="world-tick"
                           style={{ left: `${Math.min(100, wVal)}%` }}
-                          title={`World average: ${Math.round(wVal)}%`}
+                          title={`World average (${yr}): ${Math.round(wVal)}%`}
                         />
                       )}
                     </div>
@@ -762,7 +876,7 @@ export function PublicExplorer({
             <span className="step-num">03</span>
             <div>
               <h2 id="sec-world" className="section-title">
-                Around the world in {displayYear}
+                Around the world in {effectiveWorldYear}
               </h2>
               <p className="section-sub">
                 See how each <TermTip {...PUBLIC_GLOSSARY.whoRegion}>WHO region</TermTip>{" "}
@@ -777,6 +891,60 @@ export function PublicExplorer({
                 {activeMatrix.countries.length} countries. Click any region to filter.
               </p>
             </div>
+          </div>
+
+          <div className="year-slider-bar surface-slider">
+            <button
+              type="button"
+              className={isPlayingWorld ? "play-btn playing" : "play-btn"}
+              aria-label={
+                isPlayingWorld
+                  ? "Pause regional and country year animation"
+                  : "Play regional and country year animation"
+              }
+              aria-pressed={isPlayingWorld}
+              onClick={togglePlayWorld}
+            >
+              {isPlayingWorld ? (
+                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                  <rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                  <rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                  <polygon points="2.5,1.5 10.5,6 2.5,10.5" fill="currentColor" />
+                </svg>
+              )}
+            </button>
+            <span className="year-bound">{worldSliderMin}</span>
+            <input
+              id="world-snapshot-year"
+              type="range"
+              className="year-slider"
+              min={worldSliderMin}
+              max={worldSliderMax}
+              step={1}
+              value={effectiveWorldYear}
+              onChange={(e) => {
+                setIsPlayingWorld(false);
+                setWorldSnapshotYear(Number(e.target.value));
+              }}
+              aria-label="Select year for regional and country snapshot"
+            />
+            <span className="year-bound">{worldSliderMax}</span>
+            <span className="year-readout">{effectiveWorldYear}</span>
+            {effectiveWorldYear !== worldSliderMax && (
+              <button
+                type="button"
+                className="text-btn"
+                onClick={() => {
+                  setIsPlayingWorld(false);
+                  setWorldSnapshotYear(worldSliderMax);
+                }}
+              >
+                Reset
+              </button>
+            )}
           </div>
 
           {/* 6 Region Summary Cards */}
