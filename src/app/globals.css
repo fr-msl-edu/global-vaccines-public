@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Calm Editorial Design System — Public Edition (WCAG 2.1 AA, Zero Clutter)
+   Calm Editorial Single-Screen Dashboard — Public Edition (WCAG 2.1 AA)
+   Desktop (>= 1120px): True 100dvh 2x2 Bento Dashboard (Zero Page Scroll)
+   Tablet & Mobile (< 1120px): Clean Responsive Stacked Flow
    ========================================================================== */
 
 :root {
@@ -29,7 +31,7 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans), Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-  line-height: 1.6;
+  line-height: 1.5;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -42,7 +44,7 @@ body {
 .skip-link {
   position: absolute;
   left: -9999px;
-  top: 12px;
+  top: 10px;
   padding: 8px 14px;
   background: var(--accent);
   color: var(--accent-ink);
@@ -56,146 +58,161 @@ body {
   left: 16px;
 }
 
-.page-wrap {
+/* ---------------- Dashboard Shell ---------------- */
+
+.dash-shell {
   width: 100%;
-  max-width: min(1200px, 100%);
+  max-width: 1600px;
   margin: 0 auto;
-  padding: clamp(24px, 3.8vw, 52px) clamp(16px, 4vw, 40px) clamp(44px, 5vw, 72px);
+  padding: 14px clamp(14px, 2vw, 28px) 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-/* ---------------- Hero ---------------- */
+/* ---------------- Top Dashboard Header ---------------- */
 
-.hero {
-  padding-bottom: clamp(28px, 3.5vw, 42px);
-  border-bottom: 1px solid var(--border);
-}
-
-.hero-top-row {
+.dash-header {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px 16px;
-  margin-bottom: 12px;
+  gap: 10px 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
-.eyebrow {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent);
+.dash-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.hero-title {
+.dash-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.dash-title {
   margin: 0;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+  font-size: clamp(1.32rem, 2vw, 1.72rem);
   font-weight: 500;
-  line-height: 1.12;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 
-.hero-lead {
-  margin: 14px 0 0;
-  font-size: clamp(0.96rem, 1.25vw, 1.08rem);
+.dash-badge {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.dash-subtitle {
+  margin: 0;
+  font-size: 0.82rem;
   color: var(--ink-secondary);
 }
 
-.hero-stats {
-  margin-top: clamp(20px, 2.8vw, 28px);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: clamp(10px, 1.5vw, 16px);
+.dash-header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
 }
 
-.stat-box {
+/* ---------------- Compact KPI Ribbon ---------------- */
+
+.kpi-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kpi-pill {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: clamp(14px, 1.8vw, 20px);
+  border-radius: 10px;
+  padding: 5px 11px;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: baseline;
+  gap: 7px;
 }
 
-.stat-num {
-  font-size: clamp(1.3rem, 2.1vw, 1.6rem);
+.kpi-val {
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
-.stat-desc {
-  font-size: 0.85rem;
+.kpi-lbl {
+  font-size: 0.74rem;
   color: var(--ink-secondary);
-  line-height: 1.4;
+  white-space: nowrap;
 }
 
-/* ---------------- Sections ---------------- */
+/* ---------------- Chart Color Segmented Switch ---------------- */
 
-.content-flow {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(40px, 5vw, 68px);
-  margin-top: clamp(32px, 4vw, 48px);
-}
-
-.story-section {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(16px, 2vw, 22px);
-  scroll-margin-top: 24px;
-}
-
-.section-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.step-num {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 4px 9px;
+.color-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  margin-top: 4px;
   flex-shrink: 0;
 }
 
-.section-title {
-  margin: 0;
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(1.32rem, 2.2vw, 1.7rem);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-}
-
-.section-sub {
-  margin: 6px 0 0;
-  font-size: clamp(0.88rem, 1.1vw, 0.96rem);
+.seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
   color: var(--ink-secondary);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
-/* ---------------- Vaccine Picker ---------------- */
+.seg-btn:hover {
+  color: var(--ink);
+}
 
-.vaccine-picker {
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(21, 21, 19, 0.1);
+}
+
+/* ---------------- Global Vaccine Filter Bar ---------------- */
+
+.dash-filter-bar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .pill-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pill {
@@ -204,14 +221,14 @@ body {
   background: var(--surface);
   color: var(--ink);
   border-radius: 999px;
-  padding: 8px 16px;
+  padding: 5px 13px;
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
@@ -242,71 +259,72 @@ body {
 }
 
 .vaccine-explainer {
-  margin: 2px 0 0;
-  font-size: 0.9rem;
+  margin: 0;
+  font-size: 0.82rem;
   color: var(--ink-secondary);
+  line-height: 1.4;
 }
 
-.color-segmented {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  background: var(--surface-soft);
+/* ---------------- Main Bento Grid (Stacked < 1120px, 2x2 Single-Screen >= 1120px) ---------------- */
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dash-panel {
+  background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 10px;
+  flex-shrink: 0;
+}
+
+.panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.step-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 7px;
   border-radius: 999px;
   flex-shrink: 0;
 }
 
-.seg-btn {
-  appearance: none;
-  border: none;
-  background: transparent;
-  color: var(--ink-secondary);
-  border-radius: 999px;
-  padding: 5px 11px;
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
-}
-
-.seg-btn:hover {
-  color: var(--ink);
-}
-
-.seg-btn.active {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(21, 21, 19, 0.1);
-}
-
-/* ---------------- Editorial Cards & Charts ---------------- */
-
-.editorial-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: clamp(14px, 2.2vw, 24px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.card-heading {
+.panel-title {
   margin: 0;
-  font-size: clamp(0.98rem, 1.3vw, 1.08rem);
-  font-weight: 600;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--ink);
+  line-height: 1.2;
 }
 
-.card-note {
-  margin: -4px 0 4px;
-  font-size: 0.85rem;
+.panel-meta {
+  font-size: 0.76rem;
   color: var(--ink-secondary);
 }
 
@@ -315,62 +333,36 @@ body {
   min-width: 0;
 }
 
-/* ---------------- Takeaways ---------------- */
-
-.takeaway-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: clamp(10px, 1.5vw, 16px);
+.chart-host.fill-parent {
+  height: 270px;
 }
 
-.takeaway-card {
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: clamp(14px, 1.6vw, 18px);
-}
+/* ---------------- Country Controls Inside Panel 3 ---------------- */
 
-.takeaway-kicker {
-  display: block;
-  font-size: 0.76rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-secondary);
-  margin-bottom: 6px;
-}
-
-.takeaway-text {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--ink);
-  line-height: 1.5;
-}
-
-/* ---------------- Country Lookup ---------------- */
-
-.country-picker-bar {
+.country-inline-controls {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.country-inputs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: 10px;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .clean-input,
 .clean-select {
-  width: 100%;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 10px 13px;
+  border-radius: 8px;
+  padding: 6px 10px;
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.82rem;
+}
+
+.clean-input.compact {
+  width: 124px;
+}
+
+.clean-select.compact {
+  max-width: 152px;
 }
 
 .clean-input:hover,
@@ -382,12 +374,14 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .quick-label {
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   color: var(--ink-secondary);
+  margin-right: 2px;
 }
 
 .chip {
@@ -395,10 +389,10 @@ body {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink);
-  border-radius: 7px;
-  padding: 5px 11px;
+  border-radius: 6px;
+  padding: 3px 9px;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -413,53 +407,53 @@ body {
   color: var(--surface);
 }
 
-/* ---------------- Progress Bars ---------------- */
+/* ---------------- All 9 Vaccines Compact Progress Bars ---------------- */
 
-.progress-list {
+.progress-list.compact-bars {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
 }
 
 .progress-row {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  display: grid;
+  grid-template-columns: minmax(115px, 142px) 1fr 38px;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  line-height: 1.18;
 }
 
 .progress-row.highlight {
   background: var(--surface-soft);
 }
 
-.progress-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.88rem;
-}
-
 .progress-name {
+  font-size: 0.76rem;
   font-weight: 500;
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .muted-tag {
-  font-size: 0.78rem;
+  font-size: 0.69rem;
   color: var(--ink-secondary);
   font-weight: 400;
 }
 
 .progress-val {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.86rem;
+  font-size: 0.74rem;
+  text-align: right;
   color: var(--ink);
 }
 
 .bar-track {
   position: relative;
-  height: 10px;
+  height: 7px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -467,26 +461,39 @@ body {
 }
 
 .bar-track.compact {
-  height: 8px;
+  height: 7px;
   flex: 1;
 }
 
-.card-head-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
+.bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 160ms ease, background-color 180ms ease;
 }
+
+.world-tick,
+.goal-tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: left 160ms ease;
+}
+
+/* ---------------- Year Slider + On-Demand Floating Bubble ---------------- */
 
 .year-slider-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 14px;
+  gap: 8px;
+  padding: 6px 10px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 9px;
+  flex-shrink: 0;
 }
 
 .year-slider-bar.surface-slider {
@@ -495,8 +502,8 @@ body {
 
 .play-btn {
   appearance: none;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
@@ -522,7 +529,7 @@ body {
 
 .year-bound {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: var(--ink-secondary);
   flex-shrink: 0;
 }
@@ -532,8 +539,8 @@ body {
   flex: 1;
   display: flex;
   align-items: center;
-  min-width: 120px;
-  height: 22px;
+  min-width: 90px;
+  height: 18px;
 }
 
 .year-thumb-bubble {
@@ -541,14 +548,14 @@ body {
   bottom: calc(100% + 6px);
   z-index: 20;
   transform: translate(-50%, 4px);
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 5px;
   background: var(--ink);
   color: var(--surface);
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.3;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -616,42 +623,25 @@ body {
   background: transparent;
 }
 
-.bar-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 999px;
-  transition: width 160ms ease, background-color 180ms ease;
-}
+/* ---------------- Panel 4: Regions & Internally Scrollable Country List ---------------- */
 
-.world-tick,
-.goal-tick {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  background: var(--ink);
-  border-radius: 2px;
-  transition: left 160ms ease;
-}
-
-/* ---------------- Section 3: Regions & Country List ---------------- */
-
-.region-grid {
+.region-grid.compact-regions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
-  gap: clamp(10px, 1.4vw, 14px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .region-card {
   appearance: none;
   text-align: left;
-  background: var(--surface);
+  background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
+  border-radius: 8px;
+  padding: 5px 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 1px;
   cursor: pointer;
   font-family: inherit;
   transition: border-color 140ms ease, background-color 140ms ease;
@@ -667,20 +657,23 @@ body {
 }
 
 .region-name {
-  font-size: 0.92rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .region-stat {
-  font-size: 0.84rem;
-  color: var(--ink);
+  font-size: 0.71rem;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono), ui-monospace, monospace;
 }
 
 .region-avg {
-  font-size: 0.78rem;
-  color: var(--ink-secondary);
-  font-family: var(--font-mono), ui-monospace, monospace;
+  color: var(--ink);
+  font-weight: 500;
 }
 
 .list-toolbar {
@@ -688,54 +681,37 @@ body {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
-.list-toolbar .clean-input {
-  flex: 1 1 220px;
-  max-width: 340px;
+.list-toolbar .clean-input.compact {
+  flex: 1 1 140px;
+  width: auto;
+  min-width: 0;
 }
 
 .sort-pills {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
-.active-filter-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.85rem;
-  color: var(--ink-secondary);
-  background: var(--surface-soft);
-  padding: 8px 12px;
-  border-radius: 8px;
-}
-
-.text-btn {
-  appearance: none;
-  background: none;
-  border: none;
-  color: var(--accent);
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-.country-rows {
-  display: flex;
-  flex-direction: column;
+.country-rows-scroll {
+  flex: 1 1 0;
+  min-height: 190px;
+  max-height: 290px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding-right: 4px;
 }
 
 .country-row {
   display: grid;
-  grid-template-columns: minmax(160px, 1.2fr) minmax(160px, 1.4fr) auto;
+  grid-template-columns: minmax(110px, 1.15fr) minmax(110px, 1.25fr) auto;
   align-items: center;
-  gap: 14px;
-  padding: 10px 4px;
+  gap: 8px;
+  padding: 6px 4px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -743,33 +719,45 @@ body {
   border-bottom: none;
 }
 
+.country-row.selected {
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
 .country-row-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .country-row-name {
-  font-size: 0.92rem;
+  font-size: 0.8rem;
   font-weight: 500;
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .country-row-region {
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .country-row-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .country-row-pct {
-  width: 62px;
+  width: 44px;
   text-align: right;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.84rem;
+  font-size: 0.76rem;
   color: var(--ink);
 }
 
@@ -778,43 +766,53 @@ body {
   background: var(--surface-soft);
   border: 1px solid var(--border);
   color: var(--ink);
-  border-radius: 7px;
-  padding: 5px 12px;
+  border-radius: 6px;
+  padding: 3px 9px;
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.73rem;
   font-weight: 500;
   cursor: pointer;
 }
 
-.inspect-btn:hover {
+.inspect-btn:hover,
+.inspect-btn.active {
   border-color: var(--accent);
   color: var(--accent);
+  background: var(--accent-soft);
 }
 
-.show-more-wrap {
+/* ---------------- Slim Dashboard Footer ---------------- */
+
+.dash-footer {
   display: flex;
-  justify-content: center;
-  padding-top: 8px;
-}
-
-/* ---------------- Footer ---------------- */
-
-.site-footer {
-  margin-top: 64px;
-  padding-top: 24px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 16px;
+  padding-top: 6px;
   border-top: 1px solid var(--border);
-  font-size: 0.82rem;
+  font-size: 0.75rem;
   color: var(--ink-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
-.site-footer p {
+.dash-footer-copy {
   margin: 0;
 }
 
-/* ---------------- Inline Citations & References ---------------- */
+.text-btn {
+  appearance: none;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* ---------------- Inline Citations & References Modal ---------------- */
 
 .cite-link {
   appearance: none;
@@ -823,7 +821,7 @@ body {
   padding: 0 2px;
   margin: 0;
   font-family: inherit;
-  font-size: 0.88em;
+  font-size: 0.9em;
   color: var(--ink-secondary);
   cursor: pointer;
   border-radius: 3px;
@@ -837,16 +835,71 @@ body {
   text-decoration: underline;
 }
 
-.refs-block {
-  margin-top: 10px;
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(21, 21, 19, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
 }
 
-.refs-toggle {
+.modal-dialog {
+  width: min(720px, 100%);
+  max-height: min(82vh, 680px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: 0 18px 48px rgba(21, 21, 19, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.modal-close {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.modal-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.modal-note {
+  margin: 0;
   font-size: 0.82rem;
+  color: var(--ink-secondary);
 }
 
 .refs-list {
-  margin: 12px 0 0;
+  margin: 4px 0 0;
   padding-left: 20px;
   display: flex;
   flex-direction: column;
@@ -857,7 +910,7 @@ body {
 }
 
 .ref-item {
-  padding: 4px 8px;
+  padding: 5px 8px;
   border-radius: 6px;
   transition: background-color 180ms ease;
 }
@@ -913,14 +966,14 @@ body {
 
 .term-tip-popover {
   position: absolute;
-  z-index: 60;
+  z-index: 80;
   width: min(290px, 84vw);
   padding: 11px 13px;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--border-strong);
   border-radius: 10px;
-  box-shadow: 0 10px 28px rgba(21, 21, 19, 0.12);
+  box-shadow: 0 10px 28px rgba(21, 21, 19, 0.14);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -973,10 +1026,109 @@ body {
   color: var(--ink-secondary);
 }
 
-/* ---------------- Responsive ---------------- */
+/* ==========================================================================
+   DESKTOP SINGLE-SCREEN DASHBOARD (>= 1120px)
+   Consolidates all 4 views onto ONE viewport (100dvh) with internal list scroll
+   ========================================================================== */
 
-@media (max-width: 760px) {
-  .list-toolbar .clean-input {
+@media (min-width: 1120px) {
+  .dash-shell {
+    height: 100dvh;
+    min-height: 700px;
+    overflow: hidden;
+    padding: 10px clamp(14px, 2vw, 26px) 10px;
+    gap: 8px;
+  }
+
+  .dash-header {
+    flex-wrap: nowrap;
+    padding-bottom: 8px;
+    gap: 12px;
+  }
+
+  .dash-title {
+    font-size: clamp(1.18rem, 1.55vw, 1.5rem);
+  }
+
+  .dash-header-right {
+    flex-wrap: nowrap;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .kpi-pill {
+    padding: 4px 9px;
+    gap: 5px;
+  }
+
+  .kpi-val {
+    font-size: 0.92rem;
+  }
+
+  .dash-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    gap: 10px;
+  }
+
+  .dash-panel {
+    padding: 10px 13px;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .progress-list.compact-bars {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: space-between;
+    gap: 1px;
+  }
+
+  .progress-row {
+    padding: 1px 6px;
+  }
+
+  .chart-host.fill-parent {
+    flex: 1 1 0;
+    min-height: 120px;
+    height: auto;
+    overflow: hidden;
+  }
+
+  .country-rows-scroll {
+    min-height: 0;
+    max-height: none;
+  }
+
+  .country-row {
+    padding: 4px 4px;
+  }
+
+  .country-row-info {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+}
+
+/* ---------------- Mobile Refinements (< 640px) ---------------- */
+
+@media (max-width: 640px) {
+  .region-grid.compact-regions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .country-inline-controls {
+    width: 100%;
+  }
+
+  .clean-input.compact,
+  .clean-select.compact {
+    flex: 1 1 130px;
+    width: auto;
     max-width: none;
   }
 
@@ -986,25 +1138,5 @@ body {
 
   .country-row-bar {
     grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 480px) {
-  .section-head {
-    gap: 10px;
-  }
-
-  .year-slider-bar {
-    gap: 8px;
-    padding: 8px 10px;
-  }
-
-  .year-track-wrap {
-    min-width: 90px;
-  }
-
-  .pill {
-    padding: 7px 13px;
-    font-size: 0.84rem;
   }
 }

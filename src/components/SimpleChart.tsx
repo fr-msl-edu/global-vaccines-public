@@ -9,6 +9,7 @@ interface SimpleChartProps {
   filename: string;
   ariaLabel: string;
   height?: number;
+  fillParent?: boolean;
 }
 
 type PlotlyModule = typeof import("plotly.js-dist-min");
@@ -23,9 +24,8 @@ function loadPlotly(): Promise<PlotlyModule> {
 
 function getResponsiveHeight(width: number, baseHeight: number): number {
   if (width <= 0) return baseHeight;
-  if (width < 460) return Math.max(240, Math.round(baseHeight * 0.74));
-  if (width < 720) return Math.max(280, Math.round(baseHeight * 0.88));
-  if (width > 1000) return Math.round(baseHeight * 1.08);
+  if (width < 460) return Math.max(230, Math.round(baseHeight * 0.72));
+  if (width < 720) return Math.max(270, Math.round(baseHeight * 0.86));
   return baseHeight;
 }
 
@@ -34,7 +34,8 @@ export function SimpleChart({
   layout,
   filename,
   ariaLabel,
-  height = 360,
+  height = 320,
+  fillParent = false,
 }: SimpleChartProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [chartHeight, setChartHeight] = useState<number>(height);
@@ -74,33 +75,45 @@ export function SimpleChart({
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
-    let lastWidth = el.clientWidth;
-    const syncSize = (w: number) => {
-      const nextH = getResponsiveHeight(w, height);
-      setChartHeight((prev) => (prev === nextH ? prev : nextH));
+    let lastW = 0;
+    let lastH = 0;
+
+    const measure = () => {
+      if (!hostRef.current) return;
+      const w = hostRef.current.clientWidth;
+      const boxH = hostRef.current.clientHeight;
+      if (w === 0) return;
+
+      const isDesktopDashboard = fillParent && window.innerWidth >= 1120 && boxH >= 110;
+      const nextH = isDesktopDashboard
+        ? Math.max(125, Math.floor(boxH))
+        : getResponsiveHeight(w, height);
+
+      if (Math.abs(w - lastW) <= 1 && Math.abs(nextH - lastH) <= 2) return;
+      lastW = w;
+      lastH = nextH;
+
+      setChartHeight((prev) => (Math.abs(prev - nextH) <= 2 ? prev : nextH));
       loadPlotly().then((Plotly) => {
         if (hostRef.current) Plotly.Plots.resize(hostRef.current);
       });
     };
-    if (lastWidth > 0) {
-      syncSize(lastWidth);
-    }
-    const ro = new ResizeObserver(() => {
-      if (!hostRef.current) return;
-      const w = hostRef.current.clientWidth;
-      if (w === lastWidth || w === 0) return;
-      lastWidth = w;
-      syncSize(w);
-    });
+
+    measure();
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [height]);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [height, fillParent]);
 
   return (
     <div
       ref={hostRef}
-      className="chart-host"
-      style={{ height: `${chartHeight}px` }}
+      className={fillParent ? "chart-host fill-parent" : "chart-host"}
+      style={fillParent ? undefined : { height: `${chartHeight}px` }}
       role="img"
       aria-label={ariaLabel}
     />

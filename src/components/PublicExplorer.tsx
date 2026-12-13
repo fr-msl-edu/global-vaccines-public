@@ -34,6 +34,15 @@ type ChartColorMode = "single" | "by_vaccine";
 
 const FONT_STACK = "var(--font-sans), Inter, system-ui, -apple-system, sans-serif";
 
+const SHORT_REGION_LABEL: Record<string, string> = {
+  Africa: "Africa",
+  Americas: "Americas",
+  "Eastern Mediterranean": "E. Mediterranean",
+  Europe: "Europe",
+  "South-East Asia": "SE Asia",
+  "Western Pacific": "W. Pacific",
+};
+
 export function PublicExplorer({
   meta,
   world,
@@ -49,7 +58,7 @@ export function PublicExplorer({
   const [regionFilter, setRegionFilter] = useState<string>("ALL");
   const [listSearch, setListSearch] = useState("");
   const [listSort, setListSort] = useState<CountrySort>("needs_support");
-  const [showAllCountries, setShowAllCountries] = useState(false);
+
   const [globalLineYear, setGlobalLineYear] = useState<number>(meta.yearMax);
   const [isPlayingGlobalLine, setIsPlayingGlobalLine] = useState(false);
   const [countryLineYear, setCountryLineYear] = useState<number>(meta.yearMax);
@@ -58,7 +67,8 @@ export function PublicExplorer({
   const [isPlayingCountryBars, setIsPlayingCountryBars] = useState(false);
   const [worldSnapshotYear, setWorldSnapshotYear] = useState<number>(meta.yearMax);
   const [isPlayingWorld, setIsPlayingWorld] = useState(false);
-  const [showRefs, setShowRefs] = useState(false);
+
+  const [showRefsModal, setShowRefsModal] = useState(false);
   const [highlightedRefId, setHighlightedRefId] = useState<string | null>(null);
 
   const [seriesCache, setSeriesCache] = useState<Record<string, EntitySeriesPayload>>(() => ({
@@ -71,15 +81,24 @@ export function PublicExplorer({
 
   const inFlightSeries = useRef<Set<string>>(new Set());
   const inFlightMatrix = useRef<Set<string>>(new Set());
-  const countrySectionRef = useRef<HTMLElement | null>(null);
+  const countryPanelRef = useRef<HTMLElement | null>(null);
 
   const jumpToRef = (refId: string) => {
-    setShowRefs(true);
+    setShowRefsModal(true);
     setHighlightedRefId(refId);
     window.requestAnimationFrame(() => {
       document.getElementById(refId)?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   };
+
+  useEffect(() => {
+    if (!showRefsModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowRefsModal(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showRefsModal]);
 
   const countriesOnly = useMemo(
     () =>
@@ -104,7 +123,7 @@ export function PublicExplorer({
       .finally(() => inFlightSeries.current.delete(id));
   }, [selectedCountryId, hasCountryLoaded]);
 
-  // Fetch selected vaccine's country matrix on demand for Section 3
+  // Fetch selected vaccine's country matrix on demand
   const hasMatrixLoaded = Object.prototype.hasOwnProperty.call(matrixCache, selectedVaccine);
   const activeMatrix = matrixCache[selectedVaccine] ?? initialMatrixDtp3;
 
@@ -130,12 +149,13 @@ export function PublicExplorer({
   const world2019 = getValueAtYear(world, selectedVaccine, 2019);
   const world2021 = getValueAtYear(world, selectedVaccine, 2021);
   const displayYear = worldLatest?.year ?? meta.yearMax;
+  const pandemicDelta =
+    world2019 !== null && world2021 !== null ? Math.round(world2021 - world2019) : null;
 
-  // Global attainment in displayYear
   const attainment =
     meta.attainment[selectedVaccine]?.[String(displayYear)]?.["90"] ?? null;
 
-  // ---------------- Section 1: Calm Global Trend Chart ----------------
+  // ---------------- Panel 1: Global Trend Line Chart ----------------
   const globalFullLine = useMemo(() => buildHonestLineData(worldSeries), [worldSeries]);
   const globalStartYr = globalFullLine.years[0] ?? meta.yearMin;
   const globalEndYr = globalFullLine.years[globalFullLine.years.length - 1] ?? meta.yearMax;
@@ -187,8 +207,8 @@ export function PublicExplorer({
         mode: nonNullCount >= 2 ? "lines" : "markers",
         name: "World average",
         connectgaps: false,
-        line: { color: activeChartColor, width: 3 },
-        marker: { color: activeChartColor, size: 8 },
+        line: { color: activeChartColor, width: 2.8 },
+        marker: { color: activeChartColor, size: 7 },
         fill: "tozeroy",
         fillcolor: activeChartSoft,
         hovertemplate: "<b>%{x}</b><br>World average: <b>%{y:.0f}%</b> of babies<extra></extra>",
@@ -202,10 +222,10 @@ export function PublicExplorer({
         y: [visibleLatest.value],
         mode: "markers+text",
         showlegend: false,
-        marker: { color: activeChartColor, size: 10 },
+        marker: { color: activeChartColor, size: 9 },
         text: [`  ${Math.round(visibleLatest.value)}% (${visibleLatest.year})`],
         textposition: "middle right",
-        textfont: { size: 13, color: PUBLIC_COLORS.ink },
+        textfont: { size: 12, color: PUBLIC_COLORS.ink },
         hoverinfo: "skip",
       });
     }
@@ -223,23 +243,23 @@ export function PublicExplorer({
     const layout: Partial<Layout> = {
       paper_bgcolor: PUBLIC_COLORS.surface,
       plot_bgcolor: PUBLIC_COLORS.surface,
-      font: { family: FONT_STACK, size: 12, color: PUBLIC_COLORS.ink },
+      font: { family: FONT_STACK, size: 11.5, color: PUBLIC_COLORS.ink },
       showlegend: false,
       hovermode: "x unified",
       hoverlabel: {
         bgcolor: PUBLIC_COLORS.surface,
         bordercolor: PUBLIC_COLORS.gridline,
-        font: { family: FONT_STACK, size: 13, color: PUBLIC_COLORS.ink },
+        font: { family: FONT_STACK, size: 12, color: PUBLIC_COLORS.ink },
       },
       xaxis: {
-        range: [startYr - 0.5, endYr + Math.max(3, span * 0.14)],
+        range: [startYr - 0.5, endYr + Math.max(4, span * 0.16)],
         fixedrange: true,
         tickmode: "array",
         tickvals,
         showgrid: false,
         zeroline: false,
         linecolor: PUBLIC_COLORS.gridline,
-        tickfont: { size: 11.5, color: PUBLIC_COLORS.inkSecondary },
+        tickfont: { size: 11, color: PUBLIC_COLORS.inkSecondary },
       },
       yaxis: {
         range: [0, 100],
@@ -249,7 +269,7 @@ export function PublicExplorer({
         showgrid: true,
         gridcolor: PUBLIC_COLORS.gridline,
         zeroline: false,
-        tickfont: { size: 11.5, color: PUBLIC_COLORS.inkSecondary },
+        tickfont: { size: 11, color: PUBLIC_COLORS.inkSecondary },
       },
       shapes: [
         {
@@ -287,9 +307,9 @@ export function PublicExplorer({
           y: 91.5,
           xanchor: "left",
           yanchor: "bottom",
-          text: "Global goal: 90% of babies",
+          text: "90% global goal",
           showarrow: false,
-          font: { size: 11.5, color: PUBLIC_COLORS.inkSecondary },
+          font: { size: 10.5, color: PUBLIC_COLORS.inkSecondary },
         },
         ...(startYr <= 2020 && endYr >= 2021
           ? [
@@ -299,14 +319,14 @@ export function PublicExplorer({
                 x: 2020.5,
                 y: 0.04,
                 yanchor: "bottom" as const,
-                text: "Pandemic years",
+                text: "COVID-19",
                 showarrow: false,
-                font: { size: 11, color: PUBLIC_COLORS.inkSecondary },
+                font: { size: 10, color: PUBLIC_COLORS.inkSecondary },
               },
             ]
           : []),
       ],
-      margin: { l: 48, r: 20, t: 24, b: 40 },
+      margin: { l: 42, r: 12, t: 14, b: 30 },
     };
 
     return { data, layout };
@@ -319,7 +339,7 @@ export function PublicExplorer({
     activeChartSoft,
   ]);
 
-  // ---------------- Section 2: Country vs. World Comparison Chart ----------------
+  // ---------------- Panel 3: Country vs. World Comparison Chart ----------------
   const countryFullLines = useMemo(() => {
     const cLine = buildHonestLineData(countryData.series[selectedVaccine]);
     const wLine = buildHonestLineData(world.series[selectedVaccine]);
@@ -408,7 +428,7 @@ export function PublicExplorer({
         mode: cNonNull >= 2 ? "lines" : "markers",
         name: countryData.name,
         connectgaps: false,
-        line: { color: activeChartColor, width: 3 },
+        line: { color: activeChartColor, width: 2.8 },
         marker: { color: activeChartColor, size: 7 },
         hovertemplate: `${countryData.name}: <b>%{y:.0f}%</b><extra></extra>`,
       },
@@ -417,16 +437,16 @@ export function PublicExplorer({
     const layout: Partial<Layout> = {
       paper_bgcolor: PUBLIC_COLORS.surface,
       plot_bgcolor: PUBLIC_COLORS.surface,
-      font: { family: FONT_STACK, size: 12, color: PUBLIC_COLORS.ink },
+      font: { family: FONT_STACK, size: 11.5, color: PUBLIC_COLORS.ink },
       hovermode: "x unified",
       showlegend: true,
       legend: {
         orientation: "h",
         x: 0,
-        y: 1.12,
+        y: 1.18,
         itemclick: false,
         itemdoubleclick: false,
-        font: { size: 12, color: PUBLIC_COLORS.ink },
+        font: { size: 11.5, color: PUBLIC_COLORS.ink },
       },
       xaxis: {
         range: [startYr - 0.5, endYr + 1],
@@ -436,7 +456,7 @@ export function PublicExplorer({
         showgrid: false,
         zeroline: false,
         linecolor: PUBLIC_COLORS.gridline,
-        tickfont: { size: 11.5, color: PUBLIC_COLORS.inkSecondary },
+        tickfont: { size: 11, color: PUBLIC_COLORS.inkSecondary },
       },
       yaxis: {
         range: [0, 100],
@@ -446,7 +466,7 @@ export function PublicExplorer({
         showgrid: true,
         gridcolor: PUBLIC_COLORS.gridline,
         zeroline: false,
-        tickfont: { size: 11.5, color: PUBLIC_COLORS.inkSecondary },
+        tickfont: { size: 11, color: PUBLIC_COLORS.inkSecondary },
       },
       shapes: [
         {
@@ -464,16 +484,16 @@ export function PublicExplorer({
         {
           xref: "paper",
           yref: "y",
-          x: 0.01,
+          x: 0.99,
           y: 91.5,
-          xanchor: "left",
+          xanchor: "right",
           yanchor: "bottom",
-          text: "90% global goal",
+          text: "90% goal",
           showarrow: false,
-          font: { size: 11, color: PUBLIC_COLORS.inkSecondary },
+          font: { size: 10.5, color: PUBLIC_COLORS.inkSecondary },
         },
       ],
-      margin: { l: 48, r: 18, t: 36, b: 38 },
+      margin: { l: 42, r: 12, t: 30, b: 28 },
     };
 
     return { data, layout };
@@ -492,14 +512,13 @@ export function PublicExplorer({
     return list;
   }, [countriesOnly, countrySearch, selectedCountryId]);
 
-  // ---------------- Section 3: Region Summaries & Country Snapshot ----------------
+  // ---------------- Panel 4: Region Summaries & Country Snapshot ----------------
   const activeAntigenMeta = meta.antigens.find((a) => a.code === selectedVaccine);
   const worldSliderMin = activeAntigenMeta?.seriesStart ?? meta.yearMin;
   const worldSliderMax = activeAntigenMeta?.seriesEnd ?? displayYear;
   const effectiveWorldYear = Math.min(worldSliderMax, Math.max(worldSliderMin, worldSnapshotYear));
   const yearIdx = activeMatrix.years.indexOf(effectiveWorldYear);
 
-  // Playback timer for Section 2 (All 9 vaccines bar chart)
   useEffect(() => {
     if (!isPlayingCountryBars) return;
     const timer = window.setInterval(() => {
@@ -514,7 +533,6 @@ export function PublicExplorer({
     return () => window.clearInterval(timer);
   }, [isPlayingCountryBars, meta.yearMax]);
 
-  // Playback timer for Section 3 (Regions & country snapshot)
   useEffect(() => {
     if (!isPlayingWorld) return;
     const timer = window.setInterval(() => {
@@ -559,9 +577,11 @@ export function PublicExplorer({
         observed.length > 0
           ? Math.round(observed.reduce((a, b) => a + b, 0) / observed.length)
           : null;
+      const fullLabel = cleanRegionName(reg);
       return {
         region: reg,
-        label: cleanRegionName(reg),
+        label: fullLabel,
+        shortLabel: SHORT_REGION_LABEL[fullLabel] ?? fullLabel,
         total: inReg.length,
         observed: observed.length,
         met90,
@@ -599,30 +619,82 @@ export function PublicExplorer({
     });
   }, [activeMatrix, regionFilter, listSearch, listSort, yearIdx]);
 
-  const visibleCountryRows = showAllCountries ? rankedCountries : rankedCountries.slice(0, 12);
-
-  const jumpToCountry = (countryId: string) => {
+  const selectCountry = (countryId: string) => {
     setSelectedCountryId(countryId);
     setCountrySearch("");
-    countrySectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (typeof window !== "undefined" && window.innerWidth < 1120) {
+      countryPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   const mainVaccines = VACCINE_COPY.filter((v) => v.isMain);
   const extraVaccines = VACCINE_COPY.filter((v) => !v.isMain);
 
   return (
-    <div className="page-wrap">
-      <a className="skip-link" href="#story">
-        Skip to content
+    <div className="dash-shell">
+      <a className="skip-link" href="#dashboard-main">
+        Skip to dashboard
       </a>
 
-      {/* Quiet Editorial Hero */}
-      <header className="hero">
-        <div className="hero-top-row">
-          <p className="eyebrow">
-            <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> Global Health Data ·
-            1980–2025
+      {/* =================================================================
+          TOP DASHBOARD BAR: Title · KPI Ribbon · Color Mode Toggle
+          ================================================================= */}
+      <header className="dash-header">
+        <div className="dash-title-group">
+          <div className="dash-title-row">
+            <h1 className="dash-title">Global Childhood Vaccination Coverage</h1>
+            <span className="dash-badge">1980–2025</span>
+          </div>
+          <p className="dash-subtitle">
+            <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> immunization estimates
+            across 195 countries &amp; 9 routine vaccines{" "}
+            <button
+              type="button"
+              className="cite-link"
+              onClick={() => jumpToRef("ref-wuenic")}
+            >
+              (WHO &amp; UNICEF, 2026a)
+            </button>
           </p>
+        </div>
+
+        <div className="dash-header-right">
+          <div className="kpi-strip" aria-label="Headline global indicators">
+            <div className="kpi-pill">
+              <span className="kpi-val">
+                {worldLatest ? `${Math.round(worldLatest.value)}%` : "—"}
+              </span>
+              <span className="kpi-lbl">World ({displayYear})</span>
+            </div>
+            <div className="kpi-pill">
+              <span className="kpi-val">
+                {attainment ? `${attainment[0]}/${attainment[1]}` : "—"}
+              </span>
+              <span className="kpi-lbl">
+                <TermTip {...PUBLIC_GLOSSARY.globalGoal}>≥ 90% goal</TermTip>{" "}
+                <button
+                  type="button"
+                  className="cite-link"
+                  onClick={() => jumpToRef("ref-who-ia2030")}
+                >
+                  (WHO, 2020)
+                </button>
+              </span>
+            </div>
+            <div className="kpi-pill">
+              <span className="kpi-val">
+                {pandemicDelta !== null
+                  ? `${pandemicDelta > 0 ? "+" : ""}${pandemicDelta} pts`
+                  : worldEarliest
+                    ? `${Math.round(worldEarliest.value)}%`
+                    : "—"}
+              </span>
+              <span className="kpi-lbl">
+                {pandemicDelta !== null ? "2019–2021 shift" : `Start (${worldEarliest?.year})`}
+              </span>
+            </div>
+          </div>
+
           <div className="color-segmented" role="group" aria-label="Chart color style">
             <button
               type="button"
@@ -653,249 +725,243 @@ export function PublicExplorer({
             </button>
           </div>
         </div>
-        <h1 className="hero-title">How Many Babies Around the World Are Vaccinated?</h1>
-        <p className="hero-lead">
-          A simple look at 45 years of childhood immunization across 195 countries — where coverage
-          has grown, where the pandemic caused setbacks, and how your country compares.
-        </p>
-
-        <div className="hero-stats" aria-label="Key global facts">
-          <div className="stat-box">
-            <span className="stat-num">
-              {worldLatest ? `${Math.round(worldLatest.value)} in 100` : "—"}
-            </span>
-            <span className="stat-desc">
-              babies worldwide received {vaccineInfo.shortName} in {displayYear}
-            </span>
-          </div>
-          <div className="stat-box">
-            <span className="stat-num">
-              {attainment ? `${attainment[0]} of ${attainment[1]}` : "—"}
-            </span>
-            <span className="stat-desc">
-              countries reached the{" "}
-              <TermTip {...PUBLIC_GLOSSARY.globalGoal}>90% global goal</TermTip>{" "}
-              <button
-                type="button"
-                className="cite-link"
-                onClick={() => jumpToRef("ref-who-ia2030")}
-              >
-                (WHO, 2020)
-              </button>{" "}
-              in {displayYear}
-            </span>
-          </div>
-          <div className="stat-box">
-            <span className="stat-num">195 countries</span>
-            <span className="stat-desc">
-              tracked across 9 routine vaccines since 1980{" "}
-              <button
-                type="button"
-                className="cite-link"
-                onClick={() => jumpToRef("ref-wuenic")}
-              >
-                (WHO &amp; UNICEF, 2026a)
-              </button>
-            </span>
-          </div>
-        </div>
       </header>
 
-      <main id="story" className="content-flow">
-        {/* ============================================================
-            SECTION 1: THE BIG PICTURE
-            ============================================================ */}
-        <section className="story-section" aria-labelledby="sec-global">
-          <div className="section-head">
-            <span className="step-num">01</span>
-            <div>
-              <h2 id="sec-global" className="section-title">
-                The big picture over time
-              </h2>
-              <p className="section-sub">
-                Choose a vaccine to see how the share of{" "}
-                <TermTip {...PUBLIC_GLOSSARY.oneYearOlds}>vaccinated one-year-olds</TermTip> has
-                changed worldwide. Gaps are{" "}
-                <TermTip {...PUBLIC_GLOSSARY.notInterpolated}>never filled in or guessed</TermTip>{" "}
-                <button
-                  type="button"
-                  className="cite-link"
-                  onClick={() => jumpToRef("ref-who-imr")}
-                >
-                  (WHO, 2026a)
-                </button>
-                .
-              </p>
-            </div>
-          </div>
+      {/* =================================================================
+          GLOBAL VACCINE FILTER BAR
+          ================================================================= */}
+      <div className="dash-filter-bar" role="group" aria-label="Choose a vaccine">
+        <div className="pill-row">
+          {mainVaccines.map((v) => (
+            <button
+              key={v.code}
+              type="button"
+              id={`vax-${v.code}`}
+              aria-pressed={selectedVaccine === v.code}
+              className={selectedVaccine === v.code ? "pill active" : "pill"}
+              onClick={() => setSelectedVaccine(v.code)}
+            >
+              {chartColorMode === "by_vaccine" && (
+                <span
+                  className="vax-dot"
+                  style={{ backgroundColor: v.color }}
+                  aria-hidden="true"
+                />
+              )}
+              {v.shortName}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="pill subtle"
+            aria-expanded={showMoreVaccines}
+            onClick={() => setShowMoreVaccines((s) => !s)}
+          >
+            {showMoreVaccines ? "Fewer −" : "+ 5 more"}
+          </button>
+        </div>
 
-          {/* Calm single-vaccine pill selector */}
-          <div className="vaccine-picker" role="group" aria-label="Choose a vaccine">
-            <div className="pill-row">
-              {mainVaccines.map((v) => (
-                <button
-                  key={v.code}
-                  type="button"
-                  id={`vax-${v.code}`}
-                  aria-pressed={selectedVaccine === v.code}
-                  className={selectedVaccine === v.code ? "pill active" : "pill"}
-                  onClick={() => setSelectedVaccine(v.code)}
-                >
-                  {chartColorMode === "by_vaccine" && (
-                    <span
-                      className="vax-dot"
-                      style={{ backgroundColor: v.color }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  {v.shortName}
-                </button>
-              ))}
+        {showMoreVaccines && (
+          <div className="pill-row secondary-pills">
+            {extraVaccines.map((v) => (
               <button
+                key={v.code}
                 type="button"
-                className="pill subtle"
-                aria-expanded={showMoreVaccines}
-                onClick={() => setShowMoreVaccines((s) => !s)}
+                id={`vax-${v.code}`}
+                aria-pressed={selectedVaccine === v.code}
+                className={selectedVaccine === v.code ? "pill active" : "pill"}
+                onClick={() => setSelectedVaccine(v.code)}
               >
-                {showMoreVaccines ? "Fewer vaccines −" : "5 more vaccines +"}
+                {chartColorMode === "by_vaccine" && (
+                  <span
+                    className="vax-dot"
+                    style={{ backgroundColor: v.color }}
+                    aria-hidden="true"
+                  />
+                )}
+                {v.shortName}
               </button>
+            ))}
+          </div>
+        )}
+
+        <p className="vaccine-explainer">
+          <strong>{vaccineInfo.plainName}:</strong> {vaccineInfo.description}{" "}
+          <button
+            type="button"
+            className="cite-link"
+            onClick={() => jumpToRef(vaccineInfo.citationId)}
+          >
+            ({vaccineInfo.citation})
+          </button>
+        </p>
+      </div>
+
+      {/* =================================================================
+          MAIN 2x2 SINGLE-SCREEN DESKTOP BENTO DASHBOARD GRID
+          ================================================================= */}
+      <main id="dashboard-main" className="dash-grid">
+        {/* PANEL 1 (Top-Left): Global Trend Over Time */}
+        <section className="dash-panel panel-global" aria-labelledby="panel-global-title">
+          <div className="panel-head">
+            <div className="panel-title-wrap">
+              <span className="step-num">01</span>
+              <h2 id="panel-global-title" className="panel-title">
+                Global trend — {vaccineInfo.shortName}
+              </h2>
             </div>
-
-            {showMoreVaccines && (
-              <div className="pill-row secondary-pills">
-                {extraVaccines.map((v) => (
-                  <button
-                    key={v.code}
-                    type="button"
-                    id={`vax-${v.code}`}
-                    aria-pressed={selectedVaccine === v.code}
-                    className={selectedVaccine === v.code ? "pill active" : "pill"}
-                    onClick={() => setSelectedVaccine(v.code)}
-                  >
-                    {chartColorMode === "by_vaccine" && (
-                      <span
-                        className="vax-dot"
-                        style={{ backgroundColor: v.color }}
-                        aria-hidden="true"
-                      />
-                    )}
-                    {v.shortName}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <p className="vaccine-explainer">
-              <strong>{vaccineInfo.plainName}:</strong> {vaccineInfo.description}{" "}
+            <span className="panel-meta">
+              <TermTip {...PUBLIC_GLOSSARY.oneYearOlds}>One-year-olds</TermTip> ·{" "}
+              <TermTip {...PUBLIC_GLOSSARY.notInterpolated}>Uninterpolated</TermTip>{" "}
               <button
                 type="button"
                 className="cite-link"
-                onClick={() => jumpToRef(vaccineInfo.citationId)}
+                onClick={() => jumpToRef("ref-who-imr")}
               >
-                ({vaccineInfo.citation})
+                (WHO, 2026a)
               </button>
-            </p>
+            </span>
           </div>
 
-          <div className="editorial-card">
-            <SimpleChart
-              data={globalChart.data}
-              layout={globalChart.layout}
-              filename={`global_${selectedVaccine.toLowerCase()}_trend`}
-              ariaLabel={`Global vaccination coverage trend for ${vaccineInfo.shortName}`}
-              height={360}
-            />
-            <YearSlider
-              id="global-line-year"
-              min={globalStartYr}
-              max={globalEndYr}
-              value={effectiveGlobalYear}
-              isPlaying={isPlayingGlobalLine}
-              onTogglePlay={togglePlayGlobalLine}
-              onChange={(yr) => {
-                setIsPlayingGlobalLine(false);
-                setGlobalLineYear(yr);
-              }}
-              onReset={() => {
-                setIsPlayingGlobalLine(false);
-                setGlobalLineYear(globalEndYr);
-              }}
-              playLabel="Play global trend animation over time"
-              pauseLabel="Pause global trend animation"
-              sliderLabel="Scrub global vaccination trend up to selected year"
-            />
-          </div>
+          <SimpleChart
+            data={globalChart.data}
+            layout={globalChart.layout}
+            filename={`global_${selectedVaccine.toLowerCase()}_trend`}
+            ariaLabel={`Global vaccination coverage trend for ${vaccineInfo.shortName}`}
+            height={280}
+            fillParent
+          />
 
-          {/* 3 short plain-English story takeaways */}
-          <div className="takeaway-grid">
-            <div className="takeaway-card">
-              <span className="takeaway-kicker">Where it started</span>
-              <p className="takeaway-text">
-                {worldEarliest
-                  ? `When global tracking began in ${worldEarliest.year}, only ${Math.round(worldEarliest.value)}% of babies received ${vaccineInfo.shortName}.`
-                  : "Global tracking began in 1980."}
-              </p>
-            </div>
-            <div className="takeaway-card">
-              <span className="takeaway-kicker">Pandemic dip (2019–2021)</span>
-              <p className="takeaway-text">
-                {world2019 !== null && world2021 !== null
-                  ? world2021 < world2019
-                    ? `During COVID-19 disruptions, global coverage dipped from ${Math.round(world2019)}% in 2019 to ${Math.round(world2021)}% in 2021.`
-                    : `Global coverage moved from ${Math.round(world2019)}% in 2019 to ${Math.round(world2021)}% in 2021.`
-                  : "Global tracking for this vaccine started later or did not cover both years."}
-              </p>
-            </div>
-            <div className="takeaway-card">
-              <span className="takeaway-kicker">Where we are in {displayYear}</span>
-              <p className="takeaway-text">
-                {worldLatest
-                  ? `Today, ${Math.round(worldLatest.value)}% of babies are reached globally — ${
-                      Math.round(worldLatest.value) >= 90
-                        ? "meeting the 90% global target."
-                        : `${90 - Math.round(worldLatest.value)} points short of the 90% global goal.`
-                    }`
-                  : "No recent global estimate available."}
-              </p>
-            </div>
-          </div>
+          <YearSlider
+            id="global-line-year"
+            min={globalStartYr}
+            max={globalEndYr}
+            value={effectiveGlobalYear}
+            isPlaying={isPlayingGlobalLine}
+            onTogglePlay={togglePlayGlobalLine}
+            onChange={(yr) => {
+              setIsPlayingGlobalLine(false);
+              setGlobalLineYear(yr);
+            }}
+            onReset={() => {
+              setIsPlayingGlobalLine(false);
+              setGlobalLineYear(globalEndYr);
+            }}
+            playLabel="Play global trend animation over time"
+            pauseLabel="Pause global trend animation"
+            sliderLabel="Scrub global vaccination trend up to selected year"
+          />
         </section>
 
-        {/* ============================================================
-            SECTION 2: LOOK UP ANY COUNTRY
-            ============================================================ */}
-        <section
-          ref={countrySectionRef}
-          className="story-section"
-          aria-labelledby="sec-country"
-        >
-          <div className="section-head">
-            <span className="step-num">02</span>
-            <div>
-              <h2 id="sec-country" className="section-title">
-                Look up any country
+        {/* PANEL 2 (Top-Right): All 9 Vaccines for Selected Country */}
+        <section className="dash-panel panel-bars" aria-labelledby="panel-bars-title">
+          <div className="panel-head">
+            <div className="panel-title-wrap">
+              <span className="step-num">02</span>
+              <h2 id="panel-bars-title" className="panel-title">
+                All 9 vaccines — {countryData.name} ({countryBarYear})
               </h2>
-              <p className="section-sub">
-                Pick a country to see how its vaccination rates compare with the{" "}
-                <TermTip {...PUBLIC_GLOSSARY.worldAverage}>world average</TermTip>.
-              </p>
             </div>
+            <span className="panel-meta">
+              Tick = <TermTip {...PUBLIC_GLOSSARY.worldAverage}>world avg</TermTip>
+            </span>
           </div>
 
-          <div className="country-picker-bar">
-            <div className="country-inputs">
+          <div className="progress-list compact-bars">
+            {VACCINE_COPY.map((v) => {
+              const pol3Fallback = v.code === "Pol3" && countryBarYear > 2024;
+              const yr = pol3Fallback ? 2024 : countryBarYear;
+              const val = getValueAtYear(countryData, v.code, yr);
+              const wVal = getValueAtYear(world, v.code, yr);
+              const isSelected = v.code === selectedVaccine;
+              return (
+                <div
+                  key={v.code}
+                  className={isSelected ? "progress-row highlight" : "progress-row"}
+                >
+                  <span className="progress-name">
+                    {v.shortName}
+                    {pol3Fallback && (
+                      <span className="muted-tag">
+                        {" "}
+                        <TermTip {...PUBLIC_GLOSSARY.pol3Historical}>(2024)</TermTip>
+                      </span>
+                    )}
+                  </span>
+                  <div className="bar-track" aria-hidden="true">
+                    {val !== null && (
+                      <div
+                        className="bar-fill"
+                        style={{
+                          width: `${Math.min(100, val)}%`,
+                          backgroundColor:
+                            chartColorMode === "by_vaccine" ? v.color : PUBLIC_COLORS.accent,
+                        }}
+                      />
+                    )}
+                    {wVal !== null && (
+                      <div
+                        className="world-tick"
+                        style={{ left: `${Math.min(100, wVal)}%` }}
+                        title={`World average (${yr}): ${Math.round(wVal)}%`}
+                      />
+                    )}
+                  </div>
+                  <span className="progress-val">
+                    {val !== null ? `${Math.round(val)}%` : "N/A"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <YearSlider
+            id="country-bar-year"
+            min={meta.yearMin}
+            max={meta.yearMax}
+            value={countryBarYear}
+            isPlaying={isPlayingCountryBars}
+            onTogglePlay={togglePlayCountryBars}
+            onChange={(yr) => {
+              setIsPlayingCountryBars(false);
+              setCountryBarYear(yr);
+            }}
+            onReset={() => {
+              setIsPlayingCountryBars(false);
+              setCountryBarYear(meta.yearMax);
+            }}
+            playLabel="Play year animation for 9 vaccines"
+            pauseLabel="Pause year animation for 9 vaccines"
+            sliderLabel="Select year for all 9 childhood vaccines"
+          />
+        </section>
+
+        {/* PANEL 3 (Bottom-Left): Country vs. World Lookup & Comparison */}
+        <section
+          ref={countryPanelRef}
+          className="dash-panel panel-country"
+          aria-labelledby="panel-country-title"
+        >
+          <div className="panel-head">
+            <div className="panel-title-wrap">
+              <span className="step-num">02</span>
+              <h2 id="panel-country-title" className="panel-title">
+                {countryData.name} vs. World — {vaccineInfo.shortName}
+              </h2>
+            </div>
+            <div className="country-inline-controls">
               <input
                 id="country-search-input"
                 type="search"
-                className="clean-input"
-                placeholder="Search 195 countries (e.g., Japan, Brazil, Kenya)…"
+                className="clean-input compact"
+                placeholder="Search country…"
                 value={countrySearch}
                 onChange={(e) => setCountrySearch(e.target.value)}
                 aria-label="Search countries"
               />
               <select
                 id="country-select"
-                className="clean-select"
+                className="clean-select compact"
                 value={selectedCountryId}
                 onChange={(e) => setSelectedCountryId(e.target.value)}
                 aria-label="Select a country"
@@ -907,197 +973,90 @@ export function PublicExplorer({
                 ))}
               </select>
             </div>
-
-            <div className="quick-picks" aria-label="Quick country picks">
-              <span className="quick-label">Try:</span>
-              {FEATURED_COUNTRIES.map((fc) => (
-                <button
-                  key={fc.id}
-                  type="button"
-                  className={selectedCountryId === fc.id ? "chip active" : "chip"}
-                  onClick={() => {
-                    setSelectedCountryId(fc.id);
-                    setCountrySearch("");
-                  }}
-                >
-                  {fc.label}
-                </button>
-              ))}
-            </div>
           </div>
 
-          {/* Clean 2-line chart: Country vs World */}
-          <div className="editorial-card">
-            <h3 className="card-heading">
-              {countryData.name} vs. World average — {vaccineInfo.shortName}
-            </h3>
-            <SimpleChart
-              data={countryComparisonChart.data}
-              layout={countryComparisonChart.layout}
-              filename={`country_${countryData.id.toLowerCase()}_${selectedVaccine.toLowerCase()}`}
-              ariaLabel={`${countryData.name} compared to World average for ${vaccineInfo.shortName}`}
-              height={340}
-            />
-            <YearSlider
-              id="country-line-year"
-              min={countryFullLines.startYr}
-              max={countryFullLines.endYr}
-              value={effectiveCountryLineYear}
-              isPlaying={isPlayingCountryLine}
-              onTogglePlay={togglePlayCountryLine}
-              onChange={(yr) => {
-                setIsPlayingCountryLine(false);
-                setCountryLineYear(yr);
-              }}
-              onReset={() => {
-                setIsPlayingCountryLine(false);
-                setCountryLineYear(countryFullLines.endYr);
-              }}
-              playLabel={`Play ${countryData.name} vs. World animation over time`}
-              pauseLabel={`Pause ${countryData.name} vs. World animation`}
-              sliderLabel={`Scrub ${countryData.name} vs. World trend up to selected year`}
-            />
+          <div className="quick-picks" aria-label="Quick country picks">
+            <span className="quick-label">Quick pick:</span>
+            {FEATURED_COUNTRIES.map((fc) => (
+              <button
+                key={fc.id}
+                type="button"
+                className={selectedCountryId === fc.id ? "chip active" : "chip"}
+                onClick={() => {
+                  setSelectedCountryId(fc.id);
+                  setCountrySearch("");
+                }}
+              >
+                {fc.label}
+              </button>
+            ))}
           </div>
 
-          {/* Simple 0–100% progress bars for all 9 vaccines with Year slider */}
-          <div className="editorial-card">
-            <div className="card-head-row">
-              <h3 className="card-heading">
-                All 9 childhood vaccines in {countryData.name} ({countryBarYear})
-              </h3>
-              {countryBarYear !== meta.yearMax && (
-                <button
-                  type="button"
-                  className="text-btn"
-                  onClick={() => {
-                    setIsPlayingCountryBars(false);
-                    setCountryBarYear(meta.yearMax);
-                  }}
-                >
-                  Reset to {meta.yearMax}
-                </button>
-              )}
-            </div>
-            <p className="card-note">
-              Each bar shows the share of one-year-olds vaccinated out of 100%. The vertical marker
-              shows the world average. Press play or drag the slider to watch coverage change over
-              time.
-            </p>
-            <YearSlider
-              id="country-bar-year"
-              min={meta.yearMin}
-              max={meta.yearMax}
-              value={countryBarYear}
-              isPlaying={isPlayingCountryBars}
-              onTogglePlay={togglePlayCountryBars}
-              onChange={(yr) => {
-                setIsPlayingCountryBars(false);
-                setCountryBarYear(yr);
-              }}
-              playLabel="Play year animation for 9 vaccines"
-              pauseLabel="Pause year animation for 9 vaccines"
-              sliderLabel="Select year for all 9 childhood vaccines"
-            />
-            <div className="progress-list">
-              {VACCINE_COPY.map((v) => {
-                const pol3Fallback = v.code === "Pol3" && countryBarYear > 2024;
-                const yr = pol3Fallback ? 2024 : countryBarYear;
-                const val = getValueAtYear(countryData, v.code, yr);
-                const wVal = getValueAtYear(world, v.code, yr);
-                const isSelected = v.code === selectedVaccine;
-                return (
-                  <div
-                    key={v.code}
-                    className={isSelected ? "progress-row highlight" : "progress-row"}
-                  >
-                    <div className="progress-meta">
-                      <span className="progress-name">
-                        {v.shortName}
-                        {pol3Fallback && (
-                          <span className="muted-tag">
-                            {" "}
-                            <TermTip {...PUBLIC_GLOSSARY.pol3Historical}>(2024)</TermTip>
-                          </span>
-                        )}
-                      </span>
-                      <span className="progress-val">
-                        {val !== null ? `${Math.round(val)}%` : "Not reported"}
-                      </span>
-                    </div>
-                    <div className="bar-track" aria-hidden="true">
-                      {val !== null && (
-                        <div
-                          className="bar-fill"
-                          style={{
-                            width: `${Math.min(100, val)}%`,
-                            backgroundColor:
-                              chartColorMode === "by_vaccine" ? v.color : PUBLIC_COLORS.accent,
-                          }}
-                        />
-                      )}
-                      {wVal !== null && (
-                        <div
-                          className="world-tick"
-                          style={{ left: `${Math.min(100, wVal)}%` }}
-                          title={`World average (${yr}): ${Math.round(wVal)}%`}
-                        />
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            SECTION 3: AROUND THE WORLD (REGIONS & COUNTRY SNAPSHOT)
-            ============================================================ */}
-        <section className="story-section" aria-labelledby="sec-world">
-          <div className="section-head">
-            <span className="step-num">03</span>
-            <div>
-              <h2 id="sec-world" className="section-title">
-                Around the world in {effectiveWorldYear}
-              </h2>
-              <p className="section-sub">
-                See how each <TermTip {...PUBLIC_GLOSSARY.whoRegion}>WHO region</TermTip>{" "}
-                <button
-                  type="button"
-                  className="cite-link"
-                  onClick={() => jumpToRef("ref-who-gho")}
-                >
-                  (WHO GHO, 2026)
-                </button>{" "}
-                is doing for <strong>{vaccineInfo.shortName}</strong>, or browse all{" "}
-                {activeMatrix.countries.length} countries. Click any region to filter.
-              </p>
-            </div>
-          </div>
-
-          <YearSlider
-            id="world-snapshot-year"
-            min={worldSliderMin}
-            max={worldSliderMax}
-            value={effectiveWorldYear}
-            isPlaying={isPlayingWorld}
-            onTogglePlay={togglePlayWorld}
-            onChange={(yr) => {
-              setIsPlayingWorld(false);
-              setWorldSnapshotYear(yr);
-            }}
-            onReset={() => {
-              setIsPlayingWorld(false);
-              setWorldSnapshotYear(worldSliderMax);
-            }}
-            playLabel="Play regional and country year animation"
-            pauseLabel="Pause regional and country year animation"
-            sliderLabel="Select year for regional and country snapshot"
-            surface
+          <SimpleChart
+            data={countryComparisonChart.data}
+            layout={countryComparisonChart.layout}
+            filename={`country_${countryData.id.toLowerCase()}_${selectedVaccine.toLowerCase()}`}
+            ariaLabel={`${countryData.name} compared to World average for ${vaccineInfo.shortName}`}
+            height={270}
+            fillParent
           />
 
-          {/* 6 Region Summary Cards */}
-          <div className="region-grid">
+          <YearSlider
+            id="country-line-year"
+            min={countryFullLines.startYr}
+            max={countryFullLines.endYr}
+            value={effectiveCountryLineYear}
+            isPlaying={isPlayingCountryLine}
+            onTogglePlay={togglePlayCountryLine}
+            onChange={(yr) => {
+              setIsPlayingCountryLine(false);
+              setCountryLineYear(yr);
+            }}
+            onReset={() => {
+              setIsPlayingCountryLine(false);
+              setCountryLineYear(countryFullLines.endYr);
+            }}
+            playLabel={`Play ${countryData.name} vs. World animation over time`}
+            pauseLabel={`Pause ${countryData.name} vs. World animation`}
+            sliderLabel={`Scrub ${countryData.name} vs. World trend up to selected year`}
+          />
+        </section>
+
+        {/* PANEL 4 (Bottom-Right): Around the World Regions & Country List */}
+        <section className="dash-panel panel-world" aria-labelledby="panel-world-title">
+          <div className="panel-head">
+            <div className="panel-title-wrap">
+              <span className="step-num">03</span>
+              <h2 id="panel-world-title" className="panel-title">
+                Around the world ({effectiveWorldYear})
+              </h2>
+            </div>
+            <span className="panel-meta">
+              <TermTip {...PUBLIC_GLOSSARY.whoRegion}>WHO regions</TermTip>{" "}
+              <button
+                type="button"
+                className="cite-link"
+                onClick={() => jumpToRef("ref-who-gho")}
+              >
+                (WHO GHO, 2026)
+              </button>
+              {regionFilter !== "ALL" && (
+                <>
+                  {" · "}
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={() => setRegionFilter("ALL")}
+                  >
+                    All regions
+                  </button>
+                </>
+              )}
+            </span>
+          </div>
+
+          {/* Compact 6 WHO Region Filter Cards */}
+          <div className="region-grid compact-regions">
             {regionStats.map((rs) => {
               const active = regionFilter === rs.region;
               return (
@@ -1105,73 +1064,61 @@ export function PublicExplorer({
                   key={rs.region}
                   type="button"
                   aria-pressed={active}
+                  title={`${rs.label}: ${rs.met90} of ${rs.observed} countries ≥ 90% (country avg ${rs.avg ?? "—"}%)`}
                   className={active ? "region-card active" : "region-card"}
                   onClick={() => setRegionFilter(active ? "ALL" : rs.region)}
                 >
-                  <span className="region-name">{rs.label}</span>
+                  <span className="region-name">{rs.shortLabel}</span>
                   <span className="region-stat">
-                    {rs.met90} of {rs.observed} countries ≥ 90%
-                  </span>
-                  <span className="region-avg">
-                    {rs.avg !== null ? `Country avg: ${rs.avg}%` : "No reports"}
+                    {rs.met90}/{rs.observed} ≥ 90% ·{" "}
+                    <span className="region-avg">{rs.avg !== null ? `${rs.avg}%` : "—"}</span>
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Clean Searchable Country Snapshot */}
-          <div className="editorial-card">
-            <div className="list-toolbar">
-              <input
-                id="snapshot-search"
-                type="search"
-                className="clean-input"
-                placeholder="Filter country list…"
-                value={listSearch}
-                onChange={(e) => setListSearch(e.target.value)}
-                aria-label="Filter country list"
-              />
-              <div className="sort-pills" role="group" aria-label="Sort countries">
-                {(
-                  [
-                    ["needs_support", "Needs most support"],
-                    ["highest", "Highest coverage"],
-                    ["alpha", "A–Z"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={listSort === key}
-                    className={listSort === key ? "chip active" : "chip"}
-                    onClick={() => setListSort(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {regionFilter !== "ALL" && (
-              <div className="active-filter-bar">
-                <span>
-                  Showing <strong>{rankedCountries.length}</strong> countries in{" "}
-                  <strong>{cleanRegionName(regionFilter)}</strong>
-                </span>
+          {/* Search & Sort Toolbar */}
+          <div className="list-toolbar">
+            <input
+              id="snapshot-search"
+              type="search"
+              className="clean-input compact"
+              placeholder={`Filter ${rankedCountries.length} countries…`}
+              value={listSearch}
+              onChange={(e) => setListSearch(e.target.value)}
+              aria-label="Filter country list"
+            />
+            <div className="sort-pills" role="group" aria-label="Sort countries">
+              {(
+                [
+                  ["needs_support", "Lowest"],
+                  ["highest", "Highest"],
+                  ["alpha", "A–Z"],
+                ] as const
+              ).map(([key, label]) => (
                 <button
+                  key={key}
                   type="button"
-                  className="text-btn"
-                  onClick={() => setRegionFilter("ALL")}
+                  aria-pressed={listSort === key}
+                  className={listSort === key ? "chip active" : "chip"}
+                  onClick={() => setListSort(key)}
                 >
-                  Show all regions
+                  {label}
                 </button>
-              </div>
-            )}
+              ))}
+            </div>
+          </div>
 
-            <div className="country-rows">
-              {visibleCountryRows.map((c) => (
-                <div key={c.id} className="country-row">
+          {/* Internally Scrollable Country Progress List */}
+          <div className="country-rows-scroll">
+            {rankedCountries.map((c) => {
+              const isSelectedCountry = c.id === selectedCountryId;
+              return (
+                <div
+                  key={c.id}
+                  className={isSelectedCountry ? "country-row selected" : "country-row"}
+                >
                   <div className="country-row-info">
                     <span className="country-row-name">{c.name}</span>
                     <span className="country-row-region">{c.region}</span>
@@ -1195,58 +1142,90 @@ export function PublicExplorer({
                   </div>
                   <button
                     type="button"
-                    className="inspect-btn"
-                    onClick={() => jumpToCountry(c.id)}
+                    className={isSelectedCountry ? "inspect-btn active" : "inspect-btn"}
+                    onClick={() => selectCountry(c.id)}
                   >
                     View
                   </button>
                 </div>
-              ))}
-            </div>
-
-            {rankedCountries.length > 12 && (
-              <div className="show-more-wrap">
-                <button
-                  type="button"
-                  className="pill subtle"
-                  onClick={() => setShowAllCountries((v) => !v)}
-                >
-                  {showAllCountries
-                    ? "Show fewer countries"
-                    : `Show all ${rankedCountries.length} countries`}
-                </button>
-              </div>
-            )}
+              );
+            })}
           </div>
+
+          <YearSlider
+            id="world-snapshot-year"
+            min={worldSliderMin}
+            max={worldSliderMax}
+            value={effectiveWorldYear}
+            isPlaying={isPlayingWorld}
+            onTogglePlay={togglePlayWorld}
+            onChange={(yr) => {
+              setIsPlayingWorld(false);
+              setWorldSnapshotYear(yr);
+            }}
+            onReset={() => {
+              setIsPlayingWorld(false);
+              setWorldSnapshotYear(worldSliderMax);
+            }}
+            playLabel="Play regional and country year animation"
+            pauseLabel="Pause regional and country year animation"
+            sliderLabel="Select year for regional and country snapshot"
+          />
         </section>
       </main>
 
-      {/* Quiet Attribution & References Footer */}
-      <footer id="references" className="site-footer">
-        <p>
-          Source: WHO &amp; UNICEF (2026); UN World Population Prospects (2024), processed by Our
-          World in Data · Data released July 15, 2026 (OWID updated Oct 5, 2026)
+      {/* =================================================================
+          SLIM SINGLE-LINE FOOTER
+          ================================================================= */}
+      <footer className="dash-footer">
+        <p className="dash-footer-copy">
+          Source: WHO &amp; UNICEF (2026); UN WPP (2024), processed by Our World in Data · Data
+          released July 15, 2026 (OWID updated Oct 5, 2026) ·{" "}
+          <TermTip {...PUBLIC_GLOSSARY.wuenic}>WUENIC 2025</TermTip> (9,473 × 12 / 85,257 obs.)
         </p>
-        <p className="footer-note">
-          Estimates are modelled by WHO &amp; UNICEF (
-          <TermTip {...PUBLIC_GLOSSARY.wuenic}>WUENIC 2025 revision</TermTip>, 9,473 country-year
-          records across 12 variables / 85,257 observations). Missing values are shown honestly as
-          unreported and never interpolated.
-        </p>
+        <button
+          type="button"
+          className="text-btn refs-toggle"
+          onClick={() => setShowRefsModal(true)}
+        >
+          Sources &amp; references ({PUBLIC_REFERENCES.length})
+        </button>
+      </footer>
 
-        <div className="refs-block">
-          <button
-            type="button"
-            className="text-btn refs-toggle"
-            aria-expanded={showRefs}
-            onClick={() => setShowRefs((v) => !v)}
+      {/* =================================================================
+          CLEAN MODAL FOR PRIMARY SOURCES & APA REFERENCES
+          ================================================================= */}
+      {showRefsModal && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={() => setShowRefsModal(false)}
+        >
+          <div
+            className="modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="refs-modal-title"
+            onClick={(e) => e.stopPropagation()}
           >
-            {showRefs
-              ? "Hide sources & references −"
-              : `Sources & references (${PUBLIC_REFERENCES.length} primary sources) +`}
-          </button>
-
-          {showRefs && (
+            <div className="modal-head">
+              <h2 id="refs-modal-title" className="modal-title">
+                Primary Sources &amp; References ({PUBLIC_REFERENCES.length})
+              </h2>
+              <button
+                type="button"
+                className="modal-close"
+                aria-label="Close sources and references"
+                onClick={() => setShowRefsModal(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <p className="modal-note">
+              Estimates are modelled by WHO &amp; UNICEF (WUENIC 2025 revision, released July 15,
+              2026; 9,473 country-year records across 12 variables / 85,257 observations). Missing
+              values are shown honestly as unreported and never interpolated.
+            </p>
             <ol className="refs-list">
               {PUBLIC_REFERENCES.map((r) => (
                 <li
@@ -1266,9 +1245,9 @@ export function PublicExplorer({
                 </li>
               ))}
             </ol>
-          )}
+          </div>
         </div>
-      </footer>
+      )}
     </div>
   );
 }
