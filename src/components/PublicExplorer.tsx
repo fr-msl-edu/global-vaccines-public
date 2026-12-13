@@ -12,6 +12,7 @@ import {
   getValueAtYear,
   PUBLIC_COLORS,
   PUBLIC_GLOSSARY,
+  PUBLIC_REFERENCES,
   VACCINE_BY_CODE,
   VACCINE_COPY,
 } from "@/lib/publicData";
@@ -46,6 +47,8 @@ export function PublicExplorer({
   const [listSearch, setListSearch] = useState("");
   const [listSort, setListSort] = useState<CountrySort>("needs_support");
   const [showAllCountries, setShowAllCountries] = useState(false);
+  const [showRefs, setShowRefs] = useState(false);
+  const [highlightedRefId, setHighlightedRefId] = useState<string | null>(null);
 
   const [seriesCache, setSeriesCache] = useState<Record<string, EntitySeriesPayload>>(() => ({
     [world.id]: world,
@@ -58,6 +61,14 @@ export function PublicExplorer({
   const inFlightSeries = useRef<Set<string>>(new Set());
   const inFlightMatrix = useRef<Set<string>>(new Set());
   const countrySectionRef = useRef<HTMLElement | null>(null);
+
+  const jumpToRef = (refId: string) => {
+    setShowRefs(true);
+    setHighlightedRefId(refId);
+    window.requestAnimationFrame(() => {
+      document.getElementById(refId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
 
   const countriesOnly = useMemo(
     () =>
@@ -457,13 +468,28 @@ export function PublicExplorer({
             </span>
             <span className="stat-desc">
               countries reached the{" "}
-              <TermTip {...PUBLIC_GLOSSARY.globalGoal}>90% global goal</TermTip> in {displayYear}
+              <TermTip {...PUBLIC_GLOSSARY.globalGoal}>90% global goal</TermTip>{" "}
+              <button
+                type="button"
+                className="cite-link"
+                onClick={() => jumpToRef("ref-who-ia2030")}
+              >
+                (WHO, 2020)
+              </button>{" "}
+              in {displayYear}
             </span>
           </div>
           <div className="stat-box">
             <span className="stat-num">195 countries</span>
             <span className="stat-desc">
-              tracked across 9 routine vaccines since 1980
+              tracked across 9 routine vaccines since 1980{" "}
+              <button
+                type="button"
+                className="cite-link"
+                onClick={() => jumpToRef("ref-wuenic")}
+              >
+                (WHO &amp; UNICEF, 2026a)
+              </button>
             </span>
           </div>
         </div>
@@ -484,7 +510,15 @@ export function PublicExplorer({
                 Choose a vaccine to see how the share of{" "}
                 <TermTip {...PUBLIC_GLOSSARY.oneYearOlds}>vaccinated one-year-olds</TermTip> has
                 changed worldwide. Gaps are{" "}
-                <TermTip {...PUBLIC_GLOSSARY.notInterpolated}>never filled in or guessed</TermTip>.
+                <TermTip {...PUBLIC_GLOSSARY.notInterpolated}>never filled in or guessed</TermTip>{" "}
+                <button
+                  type="button"
+                  className="cite-link"
+                  onClick={() => jumpToRef("ref-who-imr")}
+                >
+                  (WHO, 2026a)
+                </button>
+                .
               </p>
             </div>
           </div>
@@ -532,7 +566,14 @@ export function PublicExplorer({
             )}
 
             <p className="vaccine-explainer">
-              <strong>{vaccineInfo.plainName}:</strong> {vaccineInfo.description}
+              <strong>{vaccineInfo.plainName}:</strong> {vaccineInfo.description}{" "}
+              <button
+                type="button"
+                className="cite-link"
+                onClick={() => jumpToRef(vaccineInfo.citationId)}
+              >
+                ({vaccineInfo.citation})
+              </button>
             </p>
           </div>
 
@@ -724,8 +765,15 @@ export function PublicExplorer({
                 Around the world in {displayYear}
               </h2>
               <p className="section-sub">
-                See how each <TermTip {...PUBLIC_GLOSSARY.whoRegion}>WHO region</TermTip> is doing
-                for <strong>{vaccineInfo.shortName}</strong>, or browse all{" "}
+                See how each <TermTip {...PUBLIC_GLOSSARY.whoRegion}>WHO region</TermTip>{" "}
+                <button
+                  type="button"
+                  className="cite-link"
+                  onClick={() => jumpToRef("ref-who-gho")}
+                >
+                  (WHO GHO, 2026)
+                </button>{" "}
+                is doing for <strong>{vaccineInfo.shortName}</strong>, or browse all{" "}
                 {activeMatrix.countries.length} countries. Click any region to filter.
               </p>
             </div>
@@ -853,8 +901,8 @@ export function PublicExplorer({
         </section>
       </main>
 
-      {/* Quiet Attribution Footer */}
-      <footer className="site-footer">
+      {/* Quiet Attribution & References Footer */}
+      <footer id="references" className="site-footer">
         <p>{meta.citation}</p>
         <p className="footer-note">
           Estimates are modelled by WHO &amp; UNICEF (
@@ -862,6 +910,41 @@ export function PublicExplorer({
           records across 12 variables / 85,257 observations). Missing values are shown honestly as
           unreported and never interpolated.
         </p>
+
+        <div className="refs-block">
+          <button
+            type="button"
+            className="text-btn refs-toggle"
+            aria-expanded={showRefs}
+            onClick={() => setShowRefs((v) => !v)}
+          >
+            {showRefs
+              ? "Hide sources & references −"
+              : `Sources & references (${PUBLIC_REFERENCES.length} primary sources) +`}
+          </button>
+
+          {showRefs && (
+            <ol className="refs-list">
+              {PUBLIC_REFERENCES.map((r) => (
+                <li
+                  key={r.id}
+                  id={r.id}
+                  className={highlightedRefId === r.id ? "ref-item highlighted" : "ref-item"}
+                >
+                  <span className="ref-key">[{r.key}]</span> {r.apa}{" "}
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ref-url"
+                  >
+                    Official source ↗
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       </footer>
     </div>
   );

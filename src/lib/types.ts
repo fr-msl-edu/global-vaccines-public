@@ -72,7 +72,16 @@ export interface VaccineCopy {
   shortName: string;
   plainName: string;
   description: string;
+  citation: string;
+  citationId: string;
   goalLabel: string;
   goalPct: number;
   isMain: boolean;
+}
+
+export interface ReferenceEntry {
+  id: string;
+  key: string;
+  apa: string;
+  url: string;
 }

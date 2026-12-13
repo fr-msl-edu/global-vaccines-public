@@ -1,4 +1,4 @@
-import type { AntigenSeriesData, EntitySeriesPayload, VaccineCopy } from "./types";
+import type { AntigenSeriesData, EntitySeriesPayload, ReferenceEntry, VaccineCopy } from "./types";
 
 /** Calm, WCAG 2.1 AA & CVD-safe editorial color tokens (single blue accent + warm neutrals). */
 export const PUBLIC_COLORS = {
@@ -14,7 +14,7 @@ export const PUBLIC_COLORS = {
   pandemicFill: "rgba(230, 228, 220, 0.55)",
 };
 
-/** Plain-English names and descriptions so beginners never have to decode medical acronyms. */
+/** Plain-English names, descriptions, and verified primary-source in-text citations. */
 export const VACCINE_COPY: VaccineCopy[] = [
   {
     code: "DTP3",
@@ -22,6 +22,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
     plainName: "Diphtheria, Tetanus & Whooping Cough (DTP3)",
     description:
       "The standard 3-dose infant vaccine used worldwide to measure how well routine child health services reach every baby.",
+    citation: "WHO, 2026b",
+    citationId: "ref-who-cov",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: true,
@@ -31,7 +33,9 @@ export const VACCINE_COPY: VaccineCopy[] = [
     shortName: "Measles",
     plainName: "Measles (1st dose)",
     description:
-      "First routine shot against measles, one of the most contagious childhood viruses. Health experts recommend 95% with two doses to prevent outbreaks.",
+      "First routine shot against measles, one of the most contagious childhood viruses. WHO recommends 95% coverage with two doses to prevent outbreaks.",
+    citation: "WHO, 2026d, 2026e",
+    citationId: "ref-who-measles",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: true,
@@ -41,7 +45,9 @@ export const VACCINE_COPY: VaccineCopy[] = [
     shortName: "Hepatitis B",
     plainName: "Hepatitis B (3 doses)",
     description:
-      "Protects newborns and infants from chronic hepatitis B, a virus that can cause lifelong liver disease.",
+      "Protects newborns and infants from chronic hepatitis B, a viral infection that attacks the liver and can cause lifelong liver disease.",
+    citation: "WHO, 2026b, 2026c",
+    citationId: "ref-who-hepb",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: true,
@@ -51,7 +57,9 @@ export const VACCINE_COPY: VaccineCopy[] = [
     shortName: "Polio",
     plainName: "Polio (3 doses, 1980–2024)",
     description:
-      "Three doses of polio vaccine. Global reporting for this historical series runs through 2024.",
+      "Three doses of polio vaccine protecting against poliomyelitis. Global reporting for this historical series runs through 2024.",
+    citation: "WHO & UNICEF, 2026b; OWID, 2026",
+    citationId: "ref-who-polio",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: true,
@@ -61,7 +69,9 @@ export const VACCINE_COPY: VaccineCopy[] = [
     shortName: "Hib (Meningitis)",
     plainName: "Haemophilus influenzae type b (Hib3)",
     description:
-      "Protects babies against bacterial meningitis and severe pneumonia caused by Hib.",
+      "Conjugate vaccine protecting babies against bacterial meningitis and severe pneumonia caused by Hib.",
+    citation: "WHO, 2012, 2026b",
+    citationId: "ref-who-hib",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
@@ -72,6 +82,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
     plainName: "Rubella (1st dose)",
     description:
       "Prevents rubella infection and protects future pregnancies from congenital rubella syndrome.",
+    citation: "WHO, 2026f",
+    citationId: "ref-who-rubella",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
@@ -82,6 +94,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
     plainName: "Pneumococcal Vaccine (3 doses)",
     description:
       "Protects infants against severe bacterial pneumonia, bloodstream infections, and meningitis (tracked since 2008).",
+    citation: "WHO, 2026b; WHO & UNICEF, 2026c",
+    citationId: "ref-who-pcv",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
@@ -91,7 +105,9 @@ export const VACCINE_COPY: VaccineCopy[] = [
     shortName: "Rotavirus",
     plainName: "Rotavirus (full course)",
     description:
-      "Oral vaccine protecting babies against severe diarrheal dehydration (tracked since 2006).",
+      "Oral vaccine protecting babies against severe rotavirus gastroenteritis and diarrheal dehydration (tracked since 2006).",
+    citation: "WHO, 2018, 2024, 2026b",
+    citationId: "ref-who-rota",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
@@ -101,7 +117,9 @@ export const VACCINE_COPY: VaccineCopy[] = [
     shortName: "Injectable Polio",
     plainName: "Inactivated Polio Vaccine (1st dose)",
     description:
-      "Injectable polio dose added to routine schedules worldwide starting in 2015.",
+      "Injectable polio dose added to routine childhood schedules worldwide starting in 2015 to support polio eradication.",
+    citation: "WHO, 2026b; WHO & UNICEF, 2026b",
+    citationId: "ref-who-polio",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
@@ -175,6 +193,94 @@ export const PUBLIC_GLOSSARY: Record<
     source: "Computed from WUENIC (2026) country estimates",
   },
 };
+
+/** Verified primary-source APA references displayed in the website footer. */
+export const PUBLIC_REFERENCES: ReferenceEntry[] = [
+  {
+    id: "ref-owid",
+    key: "OWID, 2026",
+    apa: "Our World in Data (OWID). (2026). Vaccination dataset (WUENIC 2025 Revision; updated 2026-10-05).",
+    url: "https://ourworldindata.org/vaccination",
+  },
+  {
+    id: "ref-undesa",
+    key: "UN DESA, 2024",
+    apa: "United Nations, Department of Economic and Social Affairs, Population Division. (2024). World Population Prospects 2024.",
+    url: "https://population.un.org/wpp/",
+  },
+  {
+    id: "ref-who-hib",
+    key: "WHO, 2012",
+    apa: "World Health Organization (WHO). (2012). Information Sheet: Haemophilus influenzae type b (Hib) Vaccine.",
+    url: "https://cdn.who.int/media/docs/default-source/pvg/global-vaccine-safety/hib-vaccine-rates-information-sheet.pdf",
+  },
+  {
+    id: "ref-who-rota",
+    key: "WHO, 2018, 2024",
+    apa: "World Health Organization (WHO). (2018; 2024). Rotavirus Vaccine Information Sheet & Diarrhoeal Disease Fact Sheet.",
+    url: "https://www.who.int/publications/m/item/rotavirus-vaccine-information-sheet",
+  },
+  {
+    id: "ref-who-ia2030",
+    key: "WHO, 2020",
+    apa: "World Health Organization (WHO). (2020). Explaining the Immunization Agenda 2030 (IA2030) — 90% coverage target.",
+    url: "https://www.who.int/teams/immunization-vaccines-and-biologicals/strategies/ia2030/explaining-the-immunization-agenda-2030",
+  },
+  {
+    id: "ref-who-imr",
+    key: "WHO, 2026a",
+    apa: "World Health Organization (WHO). (2026a). Global Health Observatory Indicator Metadata Registry: Immunization coverage (WUENIC, IMR 3451; 99% ceiling).",
+    url: "https://www.who.int/data/gho/indicator-metadata-registry/imr-details/3451",
+  },
+  {
+    id: "ref-who-cov",
+    key: "WHO, 2026b",
+    apa: "World Health Organization (WHO). (2026b). Immunization coverage — Fact sheet (15 July 2026).",
+    url: "https://www.who.int/news-room/fact-sheets/detail/immunization-coverage",
+  },
+  {
+    id: "ref-who-hepb",
+    key: "WHO, 2026c",
+    apa: "World Health Organization (WHO). (2026c). Hepatitis B — Fact sheet.",
+    url: "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b",
+  },
+  {
+    id: "ref-who-measles",
+    key: "WHO, 2026d, 2026e",
+    apa: "World Health Organization (WHO). (2026d, 2026e). Immunization, Vaccines & Biologicals — Measles (95% two-dose guidance) & Measles Fact Sheet.",
+    url: "https://www.who.int/teams/immunization-vaccines-and-biologicals/diseases/measles",
+  },
+  {
+    id: "ref-who-rubella",
+    key: "WHO, 2026f",
+    apa: "World Health Organization (WHO). (2026f). Rubella — Fact sheet (15 July 2026).",
+    url: "https://www.who.int/news-room/fact-sheets/detail/rubella",
+  },
+  {
+    id: "ref-who-gho",
+    key: "WHO GHO, 2026",
+    apa: "World Health Organization Global Health Observatory (WHO GHO). (2026). GHO OData API — Country & Regional Taxonomy (195 countries across 6 WHO regions).",
+    url: "https://ghoapi.azureedge.net/api/DIMENSION/COUNTRY/DimensionValues",
+  },
+  {
+    id: "ref-wuenic",
+    key: "WHO & UNICEF, 2026a",
+    apa: "World Health Organization (WHO) & UNICEF. (2026a). WHO/UNICEF Estimates of National Immunization Coverage (WUENIC), 2025 Revision (released 15 July 2026).",
+    url: "https://immunizationdata.who.int/",
+  },
+  {
+    id: "ref-who-polio",
+    key: "WHO & UNICEF, 2026b",
+    apa: "World Health Organization (WHO) & UNICEF. (2026b). Poliomyelitis vaccination coverage — WHO Immunization Data Portal.",
+    url: "https://immunizationdata.who.int/global/wiise-detail-page/poliomyelitis-vaccination-coverage",
+  },
+  {
+    id: "ref-who-pcv",
+    key: "WHO & UNICEF, 2026c",
+    apa: "World Health Organization (WHO) & UNICEF. (2026c). Pneumococcal vaccination coverage — WHO Immunization Data Portal.",
+    url: "https://immunizationdata.who.int/global/wiise-detail-page/pneumococcal-vaccination-coverage",
+  },
+];
 
 export function getLatestPoint(
   series: AntigenSeriesData | undefined,
