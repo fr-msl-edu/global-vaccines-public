@@ -482,7 +482,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 34px 14px 10px;
+  padding: 9px 14px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -537,8 +537,9 @@ body {
 
 .year-thumb-bubble {
   position: absolute;
-  bottom: calc(100% + 4px);
-  transform: translateX(-50%);
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  transform: translate(-50%, 4px);
   padding: 2px 8px;
   border-radius: 5px;
   background: var(--ink);
@@ -549,7 +550,14 @@ body {
   line-height: 1.35;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 2px 6px rgba(21, 21, 19, 0.16);
+  opacity: 0;
+  box-shadow: 0 2px 8px rgba(21, 21, 19, 0.18);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.year-thumb-bubble.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .year-thumb-bubble::after {

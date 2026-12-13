@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 interface YearSliderProps {
   id: string;
   min: number;
@@ -17,7 +19,7 @@ interface YearSliderProps {
 
 /**
  * Calm editorial year slider with Play/Pause button and a floating current-year
- * callout bubble positioned directly above the moving progress thumb.
+ * callout bubble that appears above the moving thumb while playing or scrubbing.
  */
 export function YearSlider({
   id,
@@ -33,6 +35,9 @@ export function YearSlider({
   sliderLabel,
   surface = false,
 }: YearSliderProps) {
+  const [isScrubbing, setIsScrubbing] = useState(false);
+  const showBubble = isPlaying || isScrubbing;
+
   const span = Math.max(1, max - min);
   const pct = Math.min(100, Math.max(0, ((value - min) / span) * 100));
   // Exact horizontal center of a 16px range thumb across 0..100%
@@ -63,7 +68,7 @@ export function YearSlider({
 
       <div className="year-track-wrap">
         <span
-          className="year-thumb-bubble"
+          className={showBubble ? "year-thumb-bubble visible" : "year-thumb-bubble"}
           style={{ left: thumbLeft }}
           aria-hidden="true"
         >
@@ -80,6 +85,11 @@ export function YearSlider({
           style={{
             background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, var(--border-strong) ${pct}%, var(--border-strong) 100%)`,
           }}
+          onPointerDown={() => setIsScrubbing(true)}
+          onPointerUp={() => setIsScrubbing(false)}
+          onPointerCancel={() => setIsScrubbing(false)}
+          onFocus={() => setIsScrubbing(true)}
+          onBlur={() => setIsScrubbing(false)}
           onChange={(e) => onChange(Number(e.target.value))}
           aria-label={sliderLabel}
         />
