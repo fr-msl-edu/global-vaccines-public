@@ -1223,7 +1223,10 @@ export function PublicExplorer({
 
       {/* Quiet Attribution & References Footer */}
       <footer id="references" className="site-footer">
-        <p>{meta.citation}</p>
+        <p>
+          Source: WHO &amp; UNICEF (2026); UN World Population Prospects (2024), processed by Our
+          World in Data · Data released July 15, 2026 (OWID updated Oct 5, 2026)
+        </p>
         <p className="footer-note">
           Estimates are modelled by WHO &amp; UNICEF (
           <TermTip {...PUBLIC_GLOSSARY.wuenic}>WUENIC 2025 revision</TermTip>, 9,473 country-year

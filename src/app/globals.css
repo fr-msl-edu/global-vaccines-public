@@ -98,7 +98,6 @@ body {
 
 .hero-lead {
   margin: 16px 0 0;
-  max-width: 68ch;
   font-size: 1.06rem;
   color: var(--ink-secondary);
 }
@@ -181,7 +180,6 @@ body {
   margin: 6px 0 0;
   font-size: 0.94rem;
   color: var(--ink-secondary);
-  max-width: 66ch;
 }
 
 /* ---------------- Vaccine Picker ---------------- */
@@ -810,10 +808,6 @@ body {
 
 .site-footer p {
   margin: 0;
-}
-
-.footer-note {
-  max-width: 72ch;
 }
 
 /* ---------------- Inline Citations & References ---------------- */
