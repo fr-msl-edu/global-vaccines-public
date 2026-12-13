@@ -1,7 +1,6 @@
 /* ==========================================================================
-   Calm Editorial Single-Screen Dashboard — Public Edition (WCAG 2.1 AA)
-   Desktop (>= 1120px): True 100dvh 2x2 Bento Dashboard (Zero Page Scroll)
-   Tablet & Mobile (< 1120px): Clean Responsive Stacked Flow
+   Calm Editorial Design System — Switchable Dashboard (3-Col) & Story Modes
+   WCAG 2.1 AA · Portaled Tooltips · Responsive Desktop / Tablet / Mobile
    ========================================================================== */
 
 :root {
@@ -51,117 +50,43 @@ body {
   border-radius: 8px;
   font-weight: 600;
   text-decoration: none;
-  z-index: 100;
+  z-index: 120;
 }
 
 .skip-link:focus {
   left: 16px;
 }
 
-/* ---------------- Dashboard Shell ---------------- */
+/* ---------------- App Shell ---------------- */
 
-.dash-shell {
+.app-shell {
   width: 100%;
-  max-width: 1600px;
   margin: 0 auto;
-  padding: 14px clamp(14px, 2vw, 28px) 12px;
   display: flex;
   flex-direction: column;
+}
+
+.app-shell.mode-dashboard {
+  max-width: 1640px;
+  padding: 12px clamp(14px, 2vw, 26px) 10px;
   gap: 10px;
 }
 
-/* ---------------- Top Dashboard Header ---------------- */
-
-.dash-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px 18px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
+.app-shell.mode-story {
+  max-width: min(1140px, 100%);
+  padding: clamp(24px, 3.8vw, 48px) clamp(16px, 4vw, 36px) clamp(44px, 5vw, 68px);
+  gap: clamp(20px, 2.5vw, 28px);
 }
 
-.dash-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
+/* ---------------- Top Switches (Layout + Color) ---------------- */
 
-.dash-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.dash-title {
-  margin: 0;
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(1.32rem, 2vw, 1.72rem);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.dash-badge {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.dash-subtitle {
-  margin: 0;
-  font-size: 0.82rem;
-  color: var(--ink-secondary);
-}
-
-.dash-header-right {
-  display: flex;
+.top-switches {
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-}
-
-/* ---------------- Compact KPI Ribbon ---------------- */
-
-.kpi-strip {
-  display: flex;
-  flex-wrap: wrap;
   gap: 8px;
+  flex-shrink: 0;
 }
-
-.kpi-pill {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 5px 11px;
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-}
-
-.kpi-val {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.kpi-lbl {
-  font-size: 0.74rem;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-}
-
-/* ---------------- Chart Color Segmented Switch ---------------- */
 
 .color-segmented {
   display: inline-flex;
@@ -180,14 +105,15 @@ body {
   background: transparent;
   color: var(--ink-secondary);
   border-radius: 999px;
-  padding: 5px 11px;
+  padding: 5px 10px;
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
   transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -201,7 +127,169 @@ body {
   box-shadow: 0 1px 3px rgba(21, 21, 19, 0.1);
 }
 
-/* ---------------- Global Vaccine Filter Bar ---------------- */
+/* ---------------- Dashboard Header ---------------- */
+
+.dash-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dash-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dash-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dash-title {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.2rem, 1.6vw, 1.52rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.dash-badge {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.dash-subtitle {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.dash-header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.kpi-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kpi-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.kpi-val {
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kpi-lbl {
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+/* ---------------- Story Hero (Spacious Vertical Mode) ---------------- */
+
+.story-hero {
+  padding-bottom: clamp(24px, 3vw, 36px);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.8rem, 3.6vw, 2.85rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.hero-lead {
+  margin: 14px 0 0;
+  font-size: clamp(0.96rem, 1.25vw, 1.06rem);
+  color: var(--ink-secondary);
+}
+
+.hero-stats {
+  margin-top: clamp(18px, 2.5vw, 26px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: clamp(10px, 1.5vw, 16px);
+}
+
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(14px, 1.8vw, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-num {
+  font-size: clamp(1.3rem, 2.1vw, 1.58rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-desc {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+/* ---------------- Vaccine Filter Bar ---------------- */
 
 .dash-filter-bar {
   display: flex;
@@ -260,28 +348,34 @@ body {
 
 .vaccine-explainer {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: var(--ink-secondary);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-/* ---------------- Main Bento Grid (Stacked < 1120px, 2x2 Single-Screen >= 1120px) ---------------- */
+/* ---------------- Main Layouts: Story Stack & 3-Column Dashboard ---------------- */
 
-.dash-grid {
+.story-flow {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3vw, 36px);
+}
+
+.dash-3col {
   display: grid;
   grid-template-columns: 1fr;
   gap: 12px;
   min-width: 0;
 }
 
-.dash-panel {
+.panel-col {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px 14px;
+  padding: clamp(14px, 1.8vw, 20px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   min-height: 0;
 }
@@ -316,7 +410,7 @@ body {
 .panel-title {
   margin: 0;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: 1.08rem;
+  font-size: clamp(1.05rem, 1.4vw, 1.26rem);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -328,41 +422,87 @@ body {
   color: var(--ink-secondary);
 }
 
+.panel-chart-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
 .chart-host {
   width: 100%;
   min-width: 0;
 }
 
 .chart-host.fill-parent {
-  height: 270px;
+  height: 260px;
 }
 
-/* ---------------- Country Controls Inside Panel 3 ---------------- */
+/* ---------------- Takeaways (Column 1 / Story) ---------------- */
 
-.country-inline-controls {
+.takeaway-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+
+.takeaway-stack {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.takeaway-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+
+.mode-story .takeaway-card {
+  padding: 14px 16px;
+}
+
+.takeaway-kicker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+  margin-bottom: 2px;
+}
+
+.takeaway-text {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.mode-story .takeaway-text {
+  font-size: 0.88rem;
+}
+
+/* ---------------- Country Lookup (Column 2) ---------------- */
+
+.country-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .clean-input,
 .clean-select {
+  width: 100%;
+  min-width: 0;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   font-family: inherit;
-  font-size: 0.82rem;
-}
-
-.clean-input.compact {
-  width: 124px;
-}
-
-.clean-select.compact {
-  max-width: 152px;
+  font-size: 0.84rem;
 }
 
 .clean-input:hover,
@@ -370,59 +510,39 @@ body {
   border-color: var(--border-strong);
 }
 
-.quick-picks {
+.subpanel-divider {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
 
-.quick-label {
-  font-size: 0.74rem;
-  color: var(--ink-secondary);
-  margin-right: 2px;
-}
-
-.chip {
-  appearance: none;
-  border: 1px solid var(--border);
-  background: var(--surface);
+.subpanel-title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: var(--ink);
-  border-radius: 6px;
-  padding: 3px 9px;
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 500;
-  cursor: pointer;
 }
 
-.chip:hover {
-  border-color: var(--border-strong);
-}
-
-.chip.active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--surface);
-}
-
-/* ---------------- All 9 Vaccines Compact Progress Bars ---------------- */
+/* ---------------- 9 Vaccines Compact Progress Bars ---------------- */
 
 .progress-list.compact-bars {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .progress-row {
   display: grid;
-  grid-template-columns: minmax(115px, 142px) 1fr 38px;
+  grid-template-columns: minmax(110px, 138px) 1fr 38px;
   align-items: center;
   gap: 10px;
   padding: 2px 6px;
   border-radius: 6px;
-  line-height: 1.18;
+  line-height: 1.2;
 }
 
 .progress-row.highlight {
@@ -430,7 +550,7 @@ body {
 }
 
 .progress-name {
-  font-size: 0.76rem;
+  font-size: 0.77rem;
   font-weight: 500;
   color: var(--ink);
   white-space: nowrap;
@@ -446,7 +566,7 @@ body {
 
 .progress-val {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   text-align: right;
   color: var(--ink);
 }
@@ -496,10 +616,6 @@ body {
   flex-shrink: 0;
 }
 
-.year-slider-bar.surface-slider {
-  background: var(--surface);
-}
-
 .play-btn {
   appearance: none;
   width: 26px;
@@ -539,7 +655,7 @@ body {
   flex: 1;
   display: flex;
   align-items: center;
-  min-width: 90px;
+  min-width: 80px;
   height: 18px;
 }
 
@@ -623,13 +739,21 @@ body {
   background: transparent;
 }
 
-/* ---------------- Panel 4: Regions & Internally Scrollable Country List ---------------- */
+/* ---------------- Regions & Country List (Column 3) ---------------- */
 
-.region-grid.compact-regions {
+.region-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   flex-shrink: 0;
+}
+
+.region-grid.dash-regions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.region-grid.story-regions {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px;
 }
 
 .region-card {
@@ -638,13 +762,17 @@ body {
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 5px 8px;
+  padding: 6px 9px;
   display: flex;
   flex-direction: column;
   gap: 1px;
   cursor: pointer;
   font-family: inherit;
   transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.mode-story .region-card {
+  padding: 10px 13px;
 }
 
 .region-card:hover {
@@ -657,7 +785,7 @@ body {
 }
 
 .region-name {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--ink);
   white-space: nowrap;
@@ -666,7 +794,7 @@ body {
 }
 
 .region-stat {
-  font-size: 0.71rem;
+  font-size: 0.72rem;
   color: var(--ink-secondary);
   font-family: var(--font-mono), ui-monospace, monospace;
 }
@@ -685,10 +813,9 @@ body {
   flex-shrink: 0;
 }
 
-.list-toolbar .clean-input.compact {
-  flex: 1 1 140px;
+.list-toolbar .clean-input {
+  flex: 1 1 130px;
   width: auto;
-  min-width: 0;
 }
 
 .sort-pills {
@@ -696,19 +823,48 @@ body {
   gap: 4px;
 }
 
+.chip {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--border-strong);
+}
+
+.chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
 .country-rows-scroll {
-  flex: 1 1 0;
-  min-height: 190px;
-  max-height: 290px;
+  flex: 0 1 auto;
+  min-height: 300px;
+  max-height: 460px;
   overflow-y: auto;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   padding-right: 4px;
 }
 
+.country-rows-story {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
 .country-row {
   display: grid;
-  grid-template-columns: minmax(110px, 1.15fr) minmax(110px, 1.25fr) auto;
+  grid-template-columns: minmax(105px, 1.15fr) minmax(90px, 1.15fr) auto;
   align-items: center;
   gap: 8px;
   padding: 6px 4px;
@@ -750,14 +906,14 @@ body {
 .country-row-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .country-row-pct {
-  width: 44px;
+  width: 36px;
   text-align: right;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--ink);
 }
 
@@ -767,7 +923,7 @@ body {
   border: 1px solid var(--border);
   color: var(--ink);
   border-radius: 6px;
-  padding: 3px 9px;
+  padding: 3px 8px;
   font-family: inherit;
   font-size: 0.73rem;
   font-weight: 500;
@@ -781,7 +937,13 @@ body {
   background: var(--accent-soft);
 }
 
-/* ---------------- Slim Dashboard Footer ---------------- */
+.show-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+/* ---------------- Footer ---------------- */
 
 .dash-footer {
   display: flex;
@@ -789,9 +951,9 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 6px 16px;
-  padding-top: 6px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   color: var(--ink-secondary);
 }
 
@@ -811,8 +973,6 @@ body {
   text-decoration: underline;
   padding: 0;
 }
-
-/* ---------------- Inline Citations & References Modal ---------------- */
 
 .cite-link {
   appearance: none;
@@ -835,10 +995,12 @@ body {
   text-decoration: underline;
 }
 
+/* ---------------- References Modal ---------------- */
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 150;
   background: rgba(21, 21, 19, 0.42);
   display: flex;
   align-items: center;
@@ -933,7 +1095,7 @@ body {
   white-space: nowrap;
 }
 
-/* ---------------- Inline Glossary Hover Tooltips ---------------- */
+/* ---------------- Portaled Glossary Hover Tooltips (Never Clipped / Always Wraps) ---------------- */
 
 .term-tip-wrap {
   position: relative;
@@ -964,47 +1126,33 @@ body {
   background: var(--accent-soft);
 }
 
-.term-tip-popover {
-  position: absolute;
-  z-index: 80;
-  width: min(290px, 84vw);
+.term-tip-popover.portal-tip {
+  position: fixed;
+  z-index: 200;
+  width: min(290px, calc(100vw - 24px));
   padding: 11px 13px;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--border-strong);
   border-radius: 10px;
-  box-shadow: 0 10px 28px rgba(21, 21, 19, 0.14);
+  box-shadow: 0 10px 28px rgba(21, 21, 19, 0.16);
   display: flex;
   flex-direction: column;
   gap: 4px;
   text-align: left;
+  font-family: var(--font-sans), Inter, -apple-system, BlinkMacSystemFont, sans-serif;
   font-style: normal;
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
+  white-space: normal;
+  overflow-wrap: break-word;
   line-height: 1.45;
   pointer-events: auto;
 }
 
-.term-tip-popover.place-top {
-  bottom: calc(100% + 9px);
-}
-
-.term-tip-popover.place-bottom {
-  top: calc(100% + 9px);
-}
-
-.term-tip-popover.align-center {
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.term-tip-popover.align-left {
-  left: 0;
-}
-
-.term-tip-popover.align-right {
-  right: 0;
+.term-tip-popover.portal-tip.place-top {
+  transform: translateY(-100%);
 }
 
 .term-tip-title {
@@ -1014,7 +1162,7 @@ body {
 }
 
 .term-tip-body {
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   color: var(--ink-secondary);
 }
 
@@ -1022,114 +1170,167 @@ body {
   margin-top: 3px;
   padding-top: 5px;
   border-top: 1px solid var(--border);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   color: var(--ink-secondary);
 }
 
 /* ==========================================================================
-   DESKTOP SINGLE-SCREEN DASHBOARD (>= 1120px)
-   Consolidates all 4 views onto ONE viewport (100dvh) with internal list scroll
+   DESKTOP 3-COLUMN HORIZONTAL SINGLE-SCREEN DASHBOARD (>= 1180px)
+   Columns 01 | 02 | 03 side-by-side in 100dvh with zero crowding
    ========================================================================== */
 
-@media (min-width: 1120px) {
-  .dash-shell {
+@media (min-width: 1180px) {
+  .app-shell.mode-dashboard {
     height: 100dvh;
     min-height: 700px;
     overflow: hidden;
-    padding: 10px clamp(14px, 2vw, 26px) 10px;
+    padding: 10px clamp(14px, 1.8vw, 24px) 9px;
     gap: 8px;
   }
 
-  .dash-header {
+  .mode-dashboard .dash-header {
     flex-wrap: nowrap;
     padding-bottom: 8px;
-    gap: 12px;
   }
 
-  .dash-title {
-    font-size: clamp(1.18rem, 1.55vw, 1.5rem);
-  }
-
-  .dash-header-right {
+  .mode-dashboard .dash-header-right {
     flex-wrap: nowrap;
-    gap: 8px;
-    flex-shrink: 0;
   }
 
-  .kpi-pill {
-    padding: 4px 9px;
-    gap: 5px;
+  .mode-dashboard .kpi-strip {
+    flex-wrap: nowrap;
   }
 
-  .kpi-val {
-    font-size: 0.92rem;
+  .mode-dashboard .dash-footer {
+    flex-wrap: nowrap;
   }
 
-  .dash-grid {
+  .mode-dashboard .dash-3col {
     flex: 1 1 0;
     min-height: 0;
-    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.08fr) minmax(0, 0.95fr);
     gap: 10px;
   }
 
-  .dash-panel {
-    padding: 10px 13px;
-    gap: 6px;
+  .mode-dashboard .panel-col {
+    padding: 11px 13px;
+    gap: 7px;
     overflow: hidden;
   }
 
-  .progress-list.compact-bars {
+  .mode-dashboard .col-1 .panel-chart-wrap {
     flex: 1 1 0;
-    min-height: 0;
-    overflow-y: auto;
-    justify-content: space-between;
-    gap: 1px;
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
   }
 
-  .progress-row {
-    padding: 1px 6px;
+  .mode-dashboard .col-2 .country-chart-wrap {
+    flex: 1 1 0;
+    min-height: 145px;
+    display: flex;
+    flex-direction: column;
   }
 
-  .chart-host.fill-parent {
+  .mode-dashboard .chart-host.fill-parent {
     flex: 1 1 0;
-    min-height: 120px;
+    min-height: 135px;
     height: auto;
     overflow: hidden;
   }
 
-  .country-rows-scroll {
+  .mode-dashboard .col-2 .progress-list.compact-bars {
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .mode-dashboard .col-2 .progress-row {
+    padding: 1.5px 5px;
+  }
+
+  .mode-dashboard .country-rows-scroll {
+    flex: 1 1 0;
     min-height: 0;
     max-height: none;
   }
+}
 
-  .country-row {
-    padding: 4px 4px;
+@media (min-width: 1180px) and (max-width: 1410px) {
+  .mode-dashboard .dash-header {
+    gap: 8px 10px;
   }
 
-  .country-row-info {
-    flex-direction: row;
-    align-items: baseline;
+  .mode-dashboard .dash-title {
+    font-size: 1.12rem;
+  }
+
+  .mode-dashboard .dash-subtitle {
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mode-dashboard .dash-header-right {
     gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mode-dashboard .kpi-strip {
+    gap: 4px;
+  }
+
+  .mode-dashboard .kpi-pill {
+    padding: 3px 7px;
+    gap: 4px;
+  }
+
+  .mode-dashboard .kpi-val {
+    font-size: 0.85rem;
+  }
+
+  .mode-dashboard .kpi-lbl {
+    font-size: 0.69rem;
+  }
+
+  .mode-dashboard .top-switches {
+    gap: 5px;
+  }
+
+  .mode-dashboard .seg-btn {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+
+  .mode-dashboard .dash-footer {
+    font-size: 0.7rem;
+  }
+
+  .mode-dashboard .text-btn {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .mode-dashboard .col-1 .takeaway-card {
+    padding: 6px 9px;
+  }
+
+  .mode-dashboard .col-1 .takeaway-text {
+    font-size: 0.75rem;
   }
 }
 
-/* ---------------- Mobile Refinements (< 640px) ---------------- */
+/* Hide Desktop Dashboard toggle on narrow screens where 3 horizontal columns stack anyway */
+@media (max-width: 1179px) {
+  .view-switch {
+    display: none;
+  }
+}
 
 @media (max-width: 640px) {
-  .region-grid.compact-regions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .country-inline-controls {
-    width: 100%;
-  }
-
-  .clean-input.compact,
-  .clean-select.compact {
-    flex: 1 1 130px;
-    width: auto;
-    max-width: none;
+  .country-inputs {
+    grid-template-columns: 1fr;
   }
 
   .country-row {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 interface TermTipProps {
   /** Visible inline text underlined with a subtle dotted border. */
@@ -13,15 +14,22 @@ interface TermTipProps {
   source?: string;
 }
 
+interface TipCoords {
+  top: number;
+  left: number;
+  placement: "top" | "bottom";
+}
+
 /**
  * Calm, WCAG 2.1 AA (1.4.13 Content on Hover or Focus) inline glossary tooltip.
- * Opens on mouse hover, keyboard focus, or tap; dismissible with Escape or pointer leave.
+ * Portals to document.body with viewport-clamped fixed positioning so popovers
+ * never inherit nowrap or get clipped by scrollable/overflow-hidden containers.
  */
 export function TermTip({ children, term, definition, source }: TermTipProps) {
   const [open, setOpen] = useState(false);
-  const [align, setAlign] = useState<"center" | "left" | "right">("center");
-  const [placement, setPlacement] = useState<"top" | "bottom">("top");
-  const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const [coords, setCoords] = useState<TipCoords | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const popoverRef = useRef<HTMLSpanElement | null>(null);
   const closeTimer = useRef<number | null>(null);
   const tipId = useId();
 
@@ -32,20 +40,26 @@ export function TermTip({ children, term, definition, source }: TermTipProps) {
     }
   };
 
+  const computeCoords = useCallback(() => {
+    const btn = triggerRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const margin = 12;
+    const tipWidth = Math.min(290, vw - margin * 2);
+    const placement: "top" | "bottom" = rect.top < 165 ? "bottom" : "top";
+    const center = rect.left + rect.width / 2;
+    const left = Math.min(
+      Math.max(margin, center - tipWidth / 2),
+      Math.max(margin, vw - tipWidth - margin),
+    );
+    const top = placement === "bottom" ? rect.bottom + 8 : rect.top - 8;
+    setCoords({ top, left, placement });
+  }, []);
+
   const openTip = () => {
     clearTimer();
-    if (wrapRef.current) {
-      const rect = wrapRef.current.getBoundingClientRect();
-      const vw = window.innerWidth;
-      if (rect.left < 160) {
-        setAlign("left");
-      } else if (vw - rect.right < 160) {
-        setAlign("right");
-      } else {
-        setAlign("center");
-      }
-      setPlacement(rect.top < 140 ? "bottom" : "top");
-    }
+    computeCoords();
     setOpen(true);
   };
 
@@ -60,28 +74,38 @@ export function TermTip({ children, term, definition, source }: TermTipProps) {
       if (e.key === "Escape") setOpen(false);
     };
     const onDocClick = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        triggerRef.current &&
+        !triggerRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
+      ) {
         setOpen(false);
       }
     };
+    const onViewportChange = () => computeCoords();
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("scroll", onViewportChange, true);
     document.addEventListener("mousedown", onDocClick);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onViewportChange, true);
       document.removeEventListener("mousedown", onDocClick);
     };
-  }, [open]);
+  }, [open, computeCoords]);
 
   useEffect(() => () => clearTimer(), []);
 
   return (
     <span
-      ref={wrapRef}
       className="term-tip-wrap"
       onMouseEnter={openTip}
       onMouseLeave={scheduleClose}
     >
       <button
+        ref={triggerRef}
         type="button"
         className="term-tip-trigger"
         aria-describedby={open ? tipId : undefined}
@@ -93,19 +117,28 @@ export function TermTip({ children, term, definition, source }: TermTipProps) {
         {children}
       </button>
 
-      {open && (
-        <span
-          id={tipId}
-          role="tooltip"
-          className={`term-tip-popover align-${align} place-${placement}`}
-          onMouseEnter={clearTimer}
-          onMouseLeave={scheduleClose}
-        >
-          <span className="term-tip-title">{term}</span>
-          <span className="term-tip-body">{definition}</span>
-          {source && <span className="term-tip-source">Source: {source}</span>}
-        </span>
-      )}
+      {open &&
+        coords &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <span
+            ref={popoverRef}
+            id={tipId}
+            role="tooltip"
+            className={`term-tip-popover portal-tip place-${coords.placement}`}
+            style={{
+              top: `${coords.top}px`,
+              left: `${coords.left}px`,
+            }}
+            onMouseEnter={clearTimer}
+            onMouseLeave={scheduleClose}
+          >
+            <span className="term-tip-title">{term}</span>
+            <span className="term-tip-body">{definition}</span>
+            {source && <span className="term-tip-source">Source: {source}</span>}
+          </span>,
+          document.body,
+        )}
     </span>
   );
 }

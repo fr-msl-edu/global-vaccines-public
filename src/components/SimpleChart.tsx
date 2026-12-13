@@ -6,7 +6,6 @@ import type { Config, Data, Layout } from "plotly.js-dist-min";
 interface SimpleChartProps {
   data: Data[];
   layout: Partial<Layout>;
-  filename: string;
   ariaLabel: string;
   height?: number;
   fillParent?: boolean;
@@ -32,7 +31,6 @@ function getResponsiveHeight(width: number, baseHeight: number): number {
 export function SimpleChart({
   data,
   layout,
-  filename,
   ariaLabel,
   height = 320,
   fillParent = false,
@@ -47,19 +45,8 @@ export function SimpleChart({
 
     const config: Partial<Config> = {
       displaylogo: false,
+      displayModeBar: false,
       responsive: true,
-      modeBarButtonsToRemove: [
-        "pan2d",
-        "select2d",
-        "lasso2d",
-        "zoomIn2d",
-        "zoomOut2d",
-        "autoScale2d",
-        "hoverClosestCartesian",
-        "hoverCompareCartesian",
-        "toggleSpikelines",
-      ],
-      toImageButtonOptions: { format: "svg", filename, scale: 2 },
     };
 
     loadPlotly().then((Plotly) => {
@@ -70,7 +57,7 @@ export function SimpleChart({
     return () => {
       cancelled = true;
     };
-  }, [data, layout, filename, chartHeight]);
+  }, [data, layout, chartHeight]);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -84,7 +71,7 @@ export function SimpleChart({
       const boxH = hostRef.current.clientHeight;
       if (w === 0) return;
 
-      const isDesktopDashboard = fillParent && window.innerWidth >= 1120 && boxH >= 110;
+      const isDesktopDashboard = fillParent && window.innerWidth >= 1180 && boxH >= 110;
       const nextH = isDesktopDashboard
         ? Math.max(125, Math.floor(boxH))
         : getResponsiveHeight(w, height);
