@@ -74,6 +74,8 @@ export interface VaccineCopy {
   description: string;
   citation: string;
   citationId: string;
+  color: string;
+  colorSoft: string;
   goalLabel: string;
   goalPct: number;
   isMain: boolean;

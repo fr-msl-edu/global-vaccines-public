@@ -24,6 +24,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "The standard 3-dose infant vaccine used worldwide to measure how well routine child health services reach every baby.",
     citation: "WHO, 2026b",
     citationId: "ref-who-cov",
+    color: "#1C5CAB", // 6.63:1 on white (Deep Cobalt)
+    colorSoft: "rgba(28, 92, 171, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: true,
@@ -36,6 +38,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "First routine shot against measles, one of the most contagious childhood viruses. WHO recommends 95% coverage with two doses to prevent outbreaks.",
     citation: "WHO, 2026d, 2026e",
     citationId: "ref-who-measles",
+    color: "#A63446", // 6.56:1 on white (Crimson Rose)
+    colorSoft: "rgba(166, 52, 70, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: true,
@@ -48,6 +52,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "Protects newborns and infants from chronic hepatitis B, a viral infection that attacks the liver and can cause lifelong liver disease.",
     citation: "WHO, 2026b, 2026c",
     citationId: "ref-who-hepb",
+    color: "#0F7A5E", // 5.30:1 on white (Deep Emerald)
+    colorSoft: "rgba(15, 122, 94, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: true,
@@ -60,6 +66,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "Three doses of polio vaccine protecting against poliomyelitis. Global reporting for this historical series runs through 2024.",
     citation: "WHO & UNICEF, 2026b; OWID, 2026",
     citationId: "ref-who-polio",
+    color: "#6B46C1", // 6.42:1 on white (Indigo Violet)
+    colorSoft: "rgba(107, 70, 193, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: true,
@@ -72,6 +80,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "Conjugate vaccine protecting babies against bacterial meningitis and severe pneumonia caused by Hib.",
     citation: "WHO, 2012, 2026b",
     citationId: "ref-who-hib",
+    color: "#A84A08", // 5.76:1 on white (Burnt Ochre)
+    colorSoft: "rgba(168, 74, 8, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
@@ -84,6 +94,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "Prevents rubella infection and protects future pregnancies from congenital rubella syndrome.",
     citation: "WHO, 2026f",
     citationId: "ref-who-rubella",
+    color: "#9C1487", // 7.33:1 on white (Deep Plum)
+    colorSoft: "rgba(156, 20, 135, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
@@ -96,6 +108,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "Protects infants against severe bacterial pneumonia, bloodstream infections, and meningitis (tracked since 2008).",
     citation: "WHO, 2026b; WHO & UNICEF, 2026c",
     citationId: "ref-who-pcv",
+    color: "#0E7490", // 5.36:1 on white (Ocean Teal)
+    colorSoft: "rgba(14, 116, 144, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
@@ -108,6 +122,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "Oral vaccine protecting babies against severe rotavirus gastroenteritis and diarrheal dehydration (tracked since 2006).",
     citation: "WHO, 2018, 2024, 2026b",
     citationId: "ref-who-rota",
+    color: "#48730E", // 5.62:1 on white (Deep Olive)
+    colorSoft: "rgba(72, 115, 14, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
@@ -120,6 +136,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "Injectable polio dose added to routine childhood schedules worldwide starting in 2015 to support polio eradication.",
     citation: "WHO, 2026b; WHO & UNICEF, 2026b",
     citationId: "ref-who-polio",
+    color: "#4338CA", // 7.90:1 on white (Royal Indigo)
+    colorSoft: "rgba(67, 56, 202, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,

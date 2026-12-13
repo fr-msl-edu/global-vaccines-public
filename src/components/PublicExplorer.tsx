@@ -30,6 +30,7 @@ interface PublicExplorerProps {
 }
 
 type CountrySort = "needs_support" | "highest" | "alpha";
+type ChartColorMode = "single" | "by_vaccine";
 
 const FONT_STACK = "var(--font-sans), Inter, system-ui, -apple-system, sans-serif";
 
@@ -41,6 +42,7 @@ export function PublicExplorer({
 }: PublicExplorerProps) {
   const [selectedVaccine, setSelectedVaccine] = useState<string>("DTP3");
   const [showMoreVaccines, setShowMoreVaccines] = useState(false);
+  const [chartColorMode, setChartColorMode] = useState<ChartColorMode>("single");
 
   const [selectedCountryId, setSelectedCountryId] = useState<string>(initialCountry.id);
   const [countrySearch, setCountrySearch] = useState("");
@@ -118,6 +120,10 @@ export function PublicExplorer({
   }, [selectedVaccine, hasMatrixLoaded]);
 
   const vaccineInfo = VACCINE_BY_CODE[selectedVaccine] ?? VACCINE_COPY[0];
+  const activeChartColor =
+    chartColorMode === "by_vaccine" ? vaccineInfo.color : PUBLIC_COLORS.accent;
+  const activeChartSoft =
+    chartColorMode === "by_vaccine" ? vaccineInfo.colorSoft : PUBLIC_COLORS.accentSoft;
   const worldSeries = world.series[selectedVaccine];
   const worldLatest = getLatestPoint(worldSeries);
   const worldEarliest = getEarliestPoint(worldSeries);
@@ -181,10 +187,10 @@ export function PublicExplorer({
         mode: nonNullCount >= 2 ? "lines" : "markers",
         name: "World average",
         connectgaps: false,
-        line: { color: PUBLIC_COLORS.accent, width: 3 },
-        marker: { color: PUBLIC_COLORS.accent, size: 8 },
+        line: { color: activeChartColor, width: 3 },
+        marker: { color: activeChartColor, size: 8 },
         fill: "tozeroy",
-        fillcolor: PUBLIC_COLORS.accentSoft,
+        fillcolor: activeChartSoft,
         hovertemplate: "<b>%{x}</b><br>World average: <b>%{y:.0f}%</b> of babies<extra></extra>",
       },
     ];
@@ -196,7 +202,7 @@ export function PublicExplorer({
         y: [visibleLatest.value],
         mode: "markers+text",
         showlegend: false,
-        marker: { color: PUBLIC_COLORS.accent, size: 10 },
+        marker: { color: activeChartColor, size: 10 },
         text: [`  ${Math.round(visibleLatest.value)}% (${visibleLatest.year})`],
         textposition: "middle right",
         textfont: { size: 13, color: PUBLIC_COLORS.ink },
@@ -304,7 +310,14 @@ export function PublicExplorer({
     };
 
     return { data, layout };
-  }, [globalFullLine, globalStartYr, globalEndYr, effectiveGlobalYear]);
+  }, [
+    globalFullLine,
+    globalStartYr,
+    globalEndYr,
+    effectiveGlobalYear,
+    activeChartColor,
+    activeChartSoft,
+  ]);
 
   // ---------------- Section 2: Country vs. World Comparison Chart ----------------
   const countryFullLines = useMemo(() => {
@@ -395,8 +408,8 @@ export function PublicExplorer({
         mode: cNonNull >= 2 ? "lines" : "markers",
         name: countryData.name,
         connectgaps: false,
-        line: { color: PUBLIC_COLORS.accent, width: 3 },
-        marker: { color: PUBLIC_COLORS.accent, size: 7 },
+        line: { color: activeChartColor, width: 3 },
+        marker: { color: activeChartColor, size: 7 },
         hovertemplate: `${countryData.name}: <b>%{y:.0f}%</b><extra></extra>`,
       },
     ];
@@ -464,7 +477,7 @@ export function PublicExplorer({
     };
 
     return { data, layout };
-  }, [countryFullLines, effectiveCountryLineYear, countryData.name]);
+  }, [countryFullLines, effectiveCountryLineYear, countryData.name, activeChartColor]);
 
   // Filtered country dropdown list
   const dropdownCountries = useMemo(() => {
@@ -697,6 +710,13 @@ export function PublicExplorer({
                   className={selectedVaccine === v.code ? "pill active" : "pill"}
                   onClick={() => setSelectedVaccine(v.code)}
                 >
+                  {chartColorMode === "by_vaccine" && (
+                    <span
+                      className="vax-dot"
+                      style={{ backgroundColor: v.color }}
+                      aria-hidden="true"
+                    />
+                  )}
                   {v.shortName}
                 </button>
               ))}
@@ -721,22 +741,51 @@ export function PublicExplorer({
                     className={selectedVaccine === v.code ? "pill active" : "pill"}
                     onClick={() => setSelectedVaccine(v.code)}
                   >
+                    {chartColorMode === "by_vaccine" && (
+                      <span
+                        className="vax-dot"
+                        style={{ backgroundColor: v.color }}
+                        aria-hidden="true"
+                      />
+                    )}
                     {v.shortName}
                   </button>
                 ))}
               </div>
             )}
 
-            <p className="vaccine-explainer">
-              <strong>{vaccineInfo.plainName}:</strong> {vaccineInfo.description}{" "}
-              <button
-                type="button"
-                className="cite-link"
-                onClick={() => jumpToRef(vaccineInfo.citationId)}
-              >
-                ({vaccineInfo.citation})
-              </button>
-            </p>
+            <div className="vaccine-meta-row">
+              <p className="vaccine-explainer">
+                <strong>{vaccineInfo.plainName}:</strong> {vaccineInfo.description}{" "}
+                <button
+                  type="button"
+                  className="cite-link"
+                  onClick={() => jumpToRef(vaccineInfo.citationId)}
+                >
+                  ({vaccineInfo.citation})
+                </button>
+              </p>
+
+              <div className="color-mode-bar" role="group" aria-label="Chart color style">
+                <span className="color-mode-label">Chart color:</span>
+                <button
+                  type="button"
+                  className={chartColorMode === "single" ? "chip active" : "chip"}
+                  aria-pressed={chartColorMode === "single"}
+                  onClick={() => setChartColorMode("single")}
+                >
+                  Single blue
+                </button>
+                <button
+                  type="button"
+                  className={chartColorMode === "by_vaccine" ? "chip active" : "chip"}
+                  aria-pressed={chartColorMode === "by_vaccine"}
+                  onClick={() => setChartColorMode("by_vaccine")}
+                >
+                  By vaccine
+                </button>
+              </div>
+            </div>
           </div>
 
           <div className="editorial-card">
@@ -968,7 +1017,14 @@ export function PublicExplorer({
                     </div>
                     <div className="bar-track" aria-hidden="true">
                       {val !== null && (
-                        <div className="bar-fill" style={{ width: `${Math.min(100, val)}%` }} />
+                        <div
+                          className="bar-fill"
+                          style={{
+                            width: `${Math.min(100, val)}%`,
+                            backgroundColor:
+                              chartColorMode === "by_vaccine" ? v.color : PUBLIC_COLORS.accent,
+                          }}
+                        />
                       )}
                       {wVal !== null && (
                         <div
@@ -1116,7 +1172,10 @@ export function PublicExplorer({
                       {c.value !== null && (
                         <div
                           className="bar-fill"
-                          style={{ width: `${Math.min(100, c.value)}%` }}
+                          style={{
+                            width: `${Math.min(100, c.value)}%`,
+                            backgroundColor: activeChartColor,
+                          }}
                         />
                       )}
                       <div className="goal-tick" style={{ left: "90%" }} title="90% global goal" />
