@@ -751,62 +751,67 @@ export function PublicExplorer({
       </a>
 
       {/* =================================================================
-          HEADER (Top-Left Switches in BOTH Dashboard & Story Modes)
+          HEADER (Title Top-Left, Switches Top-Right, 3 KPI Cards Below Title)
           ================================================================= */}
       {isDash ? (
         <header className="dash-header">
           <div className="dash-top-row">
-            {topSwitches}
-
-            <div className="kpi-strip" aria-label="Headline global indicators">
-              <div className="kpi-pill">
-                <span className="kpi-val">
-                  {worldLatest ? `${Math.round(worldLatest.value)}%` : "—"}
-                </span>
-                <span className="kpi-lbl">World ({displayYear})</span>
+            <div className="dash-title-group">
+              <div className="dash-title-row">
+                <h1 className="dash-title">Global Childhood Vaccination Coverage</h1>
+                <span className="dash-badge">1980–2025</span>
               </div>
-              <div className="kpi-pill">
-                <span className="kpi-val">
-                  {attainment ? `${attainment[0]}/${attainment[1]}` : "—"}
-                </span>
-                <span className="kpi-lbl">
-                  <TermTip {...PUBLIC_GLOSSARY.globalGoal}>≥ 90% goal</TermTip>
-                </span>
-              </div>
-              <div className="kpi-pill">
-                <span className="kpi-val">
-                  {pandemicDelta !== null
-                    ? `${pandemicDelta > 0 ? "+" : ""}${pandemicDelta} pts`
-                    : worldEarliest
-                      ? `${Math.round(worldEarliest.value)}%`
-                      : "—"}
-                </span>
-                <span className="kpi-lbl">
-                  {pandemicDelta !== null ? "2019–2021" : `Start (${worldEarliest?.year})`}
-                </span>
-              </div>
+              <p className="dash-subtitle">
+                <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> immunization
+                estimates across 195 countries &amp; 9 routine vaccines
+              </p>
             </div>
+
+            {topSwitches}
           </div>
 
-          <div className="dash-title-strip">
-            <div className="dash-title-row">
-              <h1 className="dash-title">Global Childhood Vaccination Coverage</h1>
-              <span className="dash-badge">1980–2025</span>
+          <div className="kpi-cards-row" aria-label="Headline global indicators">
+            <div className="kpi-card">
+              <span className="kpi-val">
+                {worldLatest ? `${Math.round(worldLatest.value)}%` : "—"}
+              </span>
+              <span className="kpi-lbl">
+                World average ({displayYear}) for {vaccineInfo.shortName}
+              </span>
             </div>
-            <p className="dash-subtitle">
-              <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> immunization estimates
-              across 195 countries &amp; 9 routine vaccines
-            </p>
+            <div className="kpi-card">
+              <span className="kpi-val">
+                {attainment ? `${attainment[0]} of ${attainment[1]}` : "—"}
+              </span>
+              <span className="kpi-lbl">
+                countries reached the{" "}
+                <TermTip {...PUBLIC_GLOSSARY.globalGoal}>≥ 90% goal</TermTip> ({displayYear})
+              </span>
+            </div>
+            <div className="kpi-card">
+              <span className="kpi-val">
+                {pandemicDelta !== null
+                  ? `${pandemicDelta > 0 ? "+" : ""}${pandemicDelta} pts`
+                  : worldEarliest
+                    ? `${Math.round(worldEarliest.value)}%`
+                    : "—"}
+              </span>
+              <span className="kpi-lbl">
+                {pandemicDelta !== null
+                  ? "pandemic shift (2019–2021)"
+                  : `world starting coverage (${worldEarliest?.year})`}
+              </span>
+            </div>
           </div>
         </header>
       ) : (
         <header className="story-hero">
           <div className="hero-top-row">
-            {topSwitches}
             <p className="eyebrow">
               <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> Global Health Data ·
               1980–2025
             </p>
+            {topSwitches}
           </div>
           <h1 className="hero-title">How Many Babies Around the World Are Vaccinated?</h1>
           <p className="hero-lead">
