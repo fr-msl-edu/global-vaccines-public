@@ -51,7 +51,6 @@ export function PublicExplorer({
 }: PublicExplorerProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("dashboard");
   const [selectedVaccine, setSelectedVaccine] = useState<string>("DTP3");
-  const [showMoreVaccines, setShowMoreVaccines] = useState(false);
   const [chartColorMode, setChartColorMode] = useState<ChartColorMode>("single");
 
   const [selectedCountryId, setSelectedCountryId] = useState<string>(initialCountry.id);
@@ -637,10 +636,7 @@ export function PublicExplorer({
     }
   };
 
-  const mainVaccines = VACCINE_COPY.filter((v) => v.isMain);
-  const extraVaccines = VACCINE_COPY.filter((v) => !v.isMain);
-
-  // Reusable toolbar controls (Layout switch + Color switch)
+  // Reusable toolbar controls (Layout switch + Color switch — always visible at top-left)
   const topSwitches = (
     <div className="top-switches">
       <div
@@ -710,11 +706,11 @@ export function PublicExplorer({
     </div>
   );
 
-  // Reusable vaccine pill selector
+  // All 9 childhood vaccines shown directly in one clean horizontal strip
   const vaccinePicker = (
     <div className="dash-filter-bar" role="group" aria-label="Choose a vaccine">
       <div className="pill-row">
-        {mainVaccines.map((v) => (
+        {VACCINE_COPY.map((v) => (
           <button
             key={v.code}
             type="button"
@@ -733,39 +729,7 @@ export function PublicExplorer({
             {v.shortName}
           </button>
         ))}
-        <button
-          type="button"
-          className="pill subtle"
-          aria-expanded={showMoreVaccines}
-          onClick={() => setShowMoreVaccines((s) => !s)}
-        >
-          {showMoreVaccines ? "Fewer −" : "+ 5 more"}
-        </button>
       </div>
-
-      {showMoreVaccines && (
-        <div className="pill-row secondary-pills">
-          {extraVaccines.map((v) => (
-            <button
-              key={v.code}
-              type="button"
-              id={`vax-${v.code}`}
-              aria-pressed={selectedVaccine === v.code}
-              className={selectedVaccine === v.code ? "pill active" : "pill"}
-              onClick={() => setSelectedVaccine(v.code)}
-            >
-              {chartColorMode === "by_vaccine" && (
-                <span
-                  className="vax-dot"
-                  style={{ backgroundColor: v.color }}
-                  aria-hidden="true"
-                />
-              )}
-              {v.shortName}
-            </button>
-          ))}
-        </div>
-      )}
 
       <p className="vaccine-explainer">
         <strong>{vaccineInfo.plainName}:</strong> {vaccineInfo.description}{" "}
@@ -787,22 +751,13 @@ export function PublicExplorer({
       </a>
 
       {/* =================================================================
-          HEADER (Compact Dashboard Bar OR Spacious Editorial Story Hero)
+          HEADER (Top-Left Switches in BOTH Dashboard & Story Modes)
           ================================================================= */}
       {isDash ? (
         <header className="dash-header">
-          <div className="dash-title-group">
-            <div className="dash-title-row">
-              <h1 className="dash-title">Global Childhood Vaccination Coverage</h1>
-              <span className="dash-badge">1980–2025</span>
-            </div>
-            <p className="dash-subtitle">
-              <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> immunization estimates
-              across 195 countries &amp; 9 routine vaccines
-            </p>
-          </div>
+          <div className="dash-top-row">
+            {topSwitches}
 
-          <div className="dash-header-right">
             <div className="kpi-strip" aria-label="Headline global indicators">
               <div className="kpi-pill">
                 <span className="kpi-val">
@@ -831,18 +786,27 @@ export function PublicExplorer({
                 </span>
               </div>
             </div>
+          </div>
 
-            {topSwitches}
+          <div className="dash-title-strip">
+            <div className="dash-title-row">
+              <h1 className="dash-title">Global Childhood Vaccination Coverage</h1>
+              <span className="dash-badge">1980–2025</span>
+            </div>
+            <p className="dash-subtitle">
+              <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> immunization estimates
+              across 195 countries &amp; 9 routine vaccines
+            </p>
           </div>
         </header>
       ) : (
         <header className="story-hero">
           <div className="hero-top-row">
+            {topSwitches}
             <p className="eyebrow">
               <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> Global Health Data ·
               1980–2025
             </p>
-            {topSwitches}
           </div>
           <h1 className="hero-title">How Many Babies Around the World Are Vaccinated?</h1>
           <p className="hero-lead">

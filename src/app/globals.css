@@ -81,11 +81,11 @@ body {
 /* ---------------- Top Switches (Layout + Color) ---------------- */
 
 .top-switches {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  gap: 6px 8px;
+  max-width: 100%;
 }
 
 .color-segmented {
@@ -127,22 +127,29 @@ body {
   box-shadow: 0 1px 3px rgba(21, 21, 19, 0.1);
 }
 
-/* ---------------- Dashboard Header ---------------- */
+/* ---------------- Dashboard Header (Top-Left Switches + Compact Title Strip) ---------------- */
 
 .dash-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dash-top-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px 14px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--border);
+  gap: 6px 12px;
 }
 
-.dash-title-group {
+.dash-title-strip {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
   min-width: 0;
 }
 
@@ -156,7 +163,7 @@ body {
 .dash-title {
   margin: 0;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(1.2rem, 1.6vw, 1.52rem);
+  font-size: clamp(1.18rem, 1.5vw, 1.44rem);
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -175,15 +182,8 @@ body {
 
 .dash-subtitle {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   color: var(--ink-secondary);
-}
-
-.dash-header-right {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
 }
 
 .kpi-strip {
@@ -203,7 +203,7 @@ body {
 }
 
 .kpi-val {
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -230,7 +230,7 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 10px 16px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .eyebrow {
@@ -300,7 +300,7 @@ body {
 .pill-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 
 .pill {
@@ -309,14 +309,15 @@ body {
   background: var(--surface);
   color: var(--ink);
   border-radius: 999px;
-  padding: 5px 13px;
+  padding: 4px 11px;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
@@ -1184,21 +1185,36 @@ body {
     height: 100dvh;
     min-height: 700px;
     overflow: hidden;
-    padding: 10px clamp(14px, 1.8vw, 24px) 9px;
-    gap: 8px;
+    padding: 8px clamp(14px, 1.8vw, 24px) 8px;
+    gap: 7px;
   }
 
   .mode-dashboard .dash-header {
-    flex-wrap: nowrap;
-    padding-bottom: 8px;
+    gap: 5px;
+    padding-bottom: 6px;
   }
 
-  .mode-dashboard .dash-header-right {
+  .mode-dashboard .dash-top-row {
     flex-wrap: nowrap;
+  }
+
+  .mode-dashboard .dash-title-strip {
+    flex-wrap: nowrap;
+    justify-content: space-between;
   }
 
   .mode-dashboard .kpi-strip {
     flex-wrap: nowrap;
+  }
+
+  .mode-dashboard .pill-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mode-dashboard .pill-row::-webkit-scrollbar {
+    display: none;
   }
 
   .mode-dashboard .dash-footer {
@@ -1213,14 +1229,14 @@ body {
   }
 
   .mode-dashboard .panel-col {
-    padding: 11px 13px;
-    gap: 7px;
+    padding: 10px 13px;
+    gap: 6px;
     overflow: hidden;
   }
 
   .mode-dashboard .col-1 .panel-chart-wrap {
     flex: 1 1 0;
-    min-height: 190px;
+    min-height: 185px;
     display: flex;
     flex-direction: column;
   }
@@ -1256,51 +1272,47 @@ body {
 }
 
 @media (min-width: 1180px) and (max-width: 1410px) {
-  .mode-dashboard .dash-header {
-    gap: 8px 10px;
-  }
-
   .mode-dashboard .dash-title {
-    font-size: 1.12rem;
+    font-size: 1.16rem;
   }
 
   .mode-dashboard .dash-subtitle {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .mode-dashboard .dash-header-right {
-    gap: 6px;
-    flex-shrink: 0;
-  }
-
   .mode-dashboard .kpi-strip {
-    gap: 4px;
+    gap: 5px;
   }
 
   .mode-dashboard .kpi-pill {
-    padding: 3px 7px;
-    gap: 4px;
+    padding: 3px 8px;
+    gap: 5px;
   }
 
   .mode-dashboard .kpi-val {
-    font-size: 0.85rem;
+    font-size: 0.86rem;
   }
 
   .mode-dashboard .kpi-lbl {
-    font-size: 0.69rem;
-  }
-
-  .mode-dashboard .top-switches {
-    gap: 5px;
+    font-size: 0.7rem;
   }
 
   .mode-dashboard .seg-btn {
     padding: 4px 8px;
-    font-size: 0.72rem;
+    font-size: 0.73rem;
     gap: 4px;
+  }
+
+  .mode-dashboard .pill {
+    padding: 3.5px 9px;
+    font-size: 0.74rem;
+  }
+
+  .mode-dashboard .vaccine-explainer {
+    font-size: 0.78rem;
   }
 
   .mode-dashboard .dash-footer {
@@ -1313,22 +1325,21 @@ body {
   }
 
   .mode-dashboard .col-1 .takeaway-card {
-    padding: 6px 9px;
+    padding: 5px 9px;
   }
 
   .mode-dashboard .col-1 .takeaway-text {
-    font-size: 0.75rem;
-  }
-}
-
-/* Hide Desktop Dashboard toggle on narrow screens where 3 horizontal columns stack anyway */
-@media (max-width: 1179px) {
-  .view-switch {
-    display: none;
+    font-size: 0.74rem;
   }
 }
 
 @media (max-width: 640px) {
+  .seg-btn {
+    padding: 4px 8px;
+    font-size: 0.73rem;
+    gap: 4px;
+  }
+
   .country-inputs {
     grid-template-columns: 1fr;
   }
