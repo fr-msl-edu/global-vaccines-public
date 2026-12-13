@@ -421,7 +421,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 34px 14px 10px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -458,35 +458,92 @@ body {
   color: var(--accent-ink);
 }
 
-.year-slider-label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
 .year-bound {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.78rem;
   color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.year-track-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 120px;
+  height: 22px;
+}
+
+.year-thumb-bubble {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(21, 21, 19, 0.16);
+}
+
+.year-thumb-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px 5px 0 5px;
+  border-style: solid;
+  border-color: var(--ink) transparent transparent transparent;
 }
 
 .year-slider {
-  flex: 1;
-  accent-color: var(--accent);
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
   cursor: pointer;
-  min-width: 120px;
+  margin: 0;
 }
 
-.year-readout {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 2px 8px;
+.year-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(21, 21, 19, 0.28);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.year-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.year-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(21, 21, 19, 0.28);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.year-slider::-moz-range-track {
+  height: 4px;
   border-radius: 999px;
+  background: transparent;
 }
 
 .bar-fill {

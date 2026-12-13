@@ -20,6 +20,7 @@ import type { EntitySeriesPayload, MatrixPayload, MetaPayload } from "@/lib/type
 
 import { SimpleChart } from "./SimpleChart";
 import { TermTip } from "./TermTip";
+import { YearSlider } from "./YearSlider";
 
 interface PublicExplorerProps {
   meta: MetaPayload;
@@ -746,59 +747,25 @@ export function PublicExplorer({
               ariaLabel={`Global vaccination coverage trend for ${vaccineInfo.shortName}`}
               height={360}
             />
-            <div className="year-slider-bar">
-              <button
-                type="button"
-                className={isPlayingGlobalLine ? "play-btn playing" : "play-btn"}
-                aria-label={
-                  isPlayingGlobalLine
-                    ? "Pause global trend animation"
-                    : "Play global trend animation over time"
-                }
-                aria-pressed={isPlayingGlobalLine}
-                onClick={togglePlayGlobalLine}
-              >
-                {isPlayingGlobalLine ? (
-                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                    <rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
-                    <rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                    <polygon points="2.5,1.5 10.5,6 2.5,10.5" fill="currentColor" />
-                  </svg>
-                )}
-              </button>
-              <span className="year-bound">{globalStartYr}</span>
-              <input
-                id="global-line-year"
-                type="range"
-                className="year-slider"
-                min={globalStartYr}
-                max={globalEndYr}
-                step={1}
-                value={effectiveGlobalYear}
-                onChange={(e) => {
-                  setIsPlayingGlobalLine(false);
-                  setGlobalLineYear(Number(e.target.value));
-                }}
-                aria-label="Scrub global vaccination trend up to selected year"
-              />
-              <span className="year-bound">{globalEndYr}</span>
-              <span className="year-readout">{effectiveGlobalYear}</span>
-              {effectiveGlobalYear !== globalEndYr && (
-                <button
-                  type="button"
-                  className="text-btn"
-                  onClick={() => {
-                    setIsPlayingGlobalLine(false);
-                    setGlobalLineYear(globalEndYr);
-                  }}
-                >
-                  Reset
-                </button>
-              )}
-            </div>
+            <YearSlider
+              id="global-line-year"
+              min={globalStartYr}
+              max={globalEndYr}
+              value={effectiveGlobalYear}
+              isPlaying={isPlayingGlobalLine}
+              onTogglePlay={togglePlayGlobalLine}
+              onChange={(yr) => {
+                setIsPlayingGlobalLine(false);
+                setGlobalLineYear(yr);
+              }}
+              onReset={() => {
+                setIsPlayingGlobalLine(false);
+                setGlobalLineYear(globalEndYr);
+              }}
+              playLabel="Play global trend animation over time"
+              pauseLabel="Pause global trend animation"
+              sliderLabel="Scrub global vaccination trend up to selected year"
+            />
           </div>
 
           {/* 3 short plain-English story takeaways */}
@@ -913,59 +880,25 @@ export function PublicExplorer({
               ariaLabel={`${countryData.name} compared to World average for ${vaccineInfo.shortName}`}
               height={340}
             />
-            <div className="year-slider-bar">
-              <button
-                type="button"
-                className={isPlayingCountryLine ? "play-btn playing" : "play-btn"}
-                aria-label={
-                  isPlayingCountryLine
-                    ? `Pause ${countryData.name} vs. World animation`
-                    : `Play ${countryData.name} vs. World animation over time`
-                }
-                aria-pressed={isPlayingCountryLine}
-                onClick={togglePlayCountryLine}
-              >
-                {isPlayingCountryLine ? (
-                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                    <rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
-                    <rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                    <polygon points="2.5,1.5 10.5,6 2.5,10.5" fill="currentColor" />
-                  </svg>
-                )}
-              </button>
-              <span className="year-bound">{countryFullLines.startYr}</span>
-              <input
-                id="country-line-year"
-                type="range"
-                className="year-slider"
-                min={countryFullLines.startYr}
-                max={countryFullLines.endYr}
-                step={1}
-                value={effectiveCountryLineYear}
-                onChange={(e) => {
-                  setIsPlayingCountryLine(false);
-                  setCountryLineYear(Number(e.target.value));
-                }}
-                aria-label={`Scrub ${countryData.name} vs. World trend up to selected year`}
-              />
-              <span className="year-bound">{countryFullLines.endYr}</span>
-              <span className="year-readout">{effectiveCountryLineYear}</span>
-              {effectiveCountryLineYear !== countryFullLines.endYr && (
-                <button
-                  type="button"
-                  className="text-btn"
-                  onClick={() => {
-                    setIsPlayingCountryLine(false);
-                    setCountryLineYear(countryFullLines.endYr);
-                  }}
-                >
-                  Reset
-                </button>
-              )}
-            </div>
+            <YearSlider
+              id="country-line-year"
+              min={countryFullLines.startYr}
+              max={countryFullLines.endYr}
+              value={effectiveCountryLineYear}
+              isPlaying={isPlayingCountryLine}
+              onTogglePlay={togglePlayCountryLine}
+              onChange={(yr) => {
+                setIsPlayingCountryLine(false);
+                setCountryLineYear(yr);
+              }}
+              onReset={() => {
+                setIsPlayingCountryLine(false);
+                setCountryLineYear(countryFullLines.endYr);
+              }}
+              playLabel={`Play ${countryData.name} vs. World animation over time`}
+              pauseLabel={`Pause ${countryData.name} vs. World animation`}
+              sliderLabel={`Scrub ${countryData.name} vs. World trend up to selected year`}
+            />
           </div>
 
           {/* Simple 0–100% progress bars for all 9 vaccines with Year slider */}
@@ -992,47 +925,21 @@ export function PublicExplorer({
               shows the world average. Press play or drag the slider to watch coverage change over
               time.
             </p>
-            <div className="year-slider-bar">
-              <button
-                type="button"
-                className={isPlayingCountryBars ? "play-btn playing" : "play-btn"}
-                aria-label={
-                  isPlayingCountryBars
-                    ? "Pause year animation for 9 vaccines"
-                    : "Play year animation for 9 vaccines"
-                }
-                aria-pressed={isPlayingCountryBars}
-                onClick={togglePlayCountryBars}
-              >
-                {isPlayingCountryBars ? (
-                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                    <rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
-                    <rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                    <polygon points="2.5,1.5 10.5,6 2.5,10.5" fill="currentColor" />
-                  </svg>
-                )}
-              </button>
-              <span className="year-bound">{meta.yearMin}</span>
-              <input
-                id="country-bar-year"
-                type="range"
-                className="year-slider"
-                min={meta.yearMin}
-                max={meta.yearMax}
-                step={1}
-                value={countryBarYear}
-                onChange={(e) => {
-                  setIsPlayingCountryBars(false);
-                  setCountryBarYear(Number(e.target.value));
-                }}
-                aria-label="Select year for all 9 childhood vaccines"
-              />
-              <span className="year-bound">{meta.yearMax}</span>
-              <span className="year-readout">{countryBarYear}</span>
-            </div>
+            <YearSlider
+              id="country-bar-year"
+              min={meta.yearMin}
+              max={meta.yearMax}
+              value={countryBarYear}
+              isPlaying={isPlayingCountryBars}
+              onTogglePlay={togglePlayCountryBars}
+              onChange={(yr) => {
+                setIsPlayingCountryBars(false);
+                setCountryBarYear(yr);
+              }}
+              playLabel="Play year animation for 9 vaccines"
+              pauseLabel="Pause year animation for 9 vaccines"
+              sliderLabel="Select year for all 9 childhood vaccines"
+            />
             <div className="progress-list">
               {VACCINE_COPY.map((v) => {
                 const pol3Fallback = v.code === "Pol3" && countryBarYear > 2024;
@@ -1103,59 +1010,26 @@ export function PublicExplorer({
             </div>
           </div>
 
-          <div className="year-slider-bar surface-slider">
-            <button
-              type="button"
-              className={isPlayingWorld ? "play-btn playing" : "play-btn"}
-              aria-label={
-                isPlayingWorld
-                  ? "Pause regional and country year animation"
-                  : "Play regional and country year animation"
-              }
-              aria-pressed={isPlayingWorld}
-              onClick={togglePlayWorld}
-            >
-              {isPlayingWorld ? (
-                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                  <rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
-                  <rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                  <polygon points="2.5,1.5 10.5,6 2.5,10.5" fill="currentColor" />
-                </svg>
-              )}
-            </button>
-            <span className="year-bound">{worldSliderMin}</span>
-            <input
-              id="world-snapshot-year"
-              type="range"
-              className="year-slider"
-              min={worldSliderMin}
-              max={worldSliderMax}
-              step={1}
-              value={effectiveWorldYear}
-              onChange={(e) => {
-                setIsPlayingWorld(false);
-                setWorldSnapshotYear(Number(e.target.value));
-              }}
-              aria-label="Select year for regional and country snapshot"
-            />
-            <span className="year-bound">{worldSliderMax}</span>
-            <span className="year-readout">{effectiveWorldYear}</span>
-            {effectiveWorldYear !== worldSliderMax && (
-              <button
-                type="button"
-                className="text-btn"
-                onClick={() => {
-                  setIsPlayingWorld(false);
-                  setWorldSnapshotYear(worldSliderMax);
-                }}
-              >
-                Reset
-              </button>
-            )}
-          </div>
+          <YearSlider
+            id="world-snapshot-year"
+            min={worldSliderMin}
+            max={worldSliderMax}
+            value={effectiveWorldYear}
+            isPlaying={isPlayingWorld}
+            onTogglePlay={togglePlayWorld}
+            onChange={(yr) => {
+              setIsPlayingWorld(false);
+              setWorldSnapshotYear(yr);
+            }}
+            onReset={() => {
+              setIsPlayingWorld(false);
+              setWorldSnapshotYear(worldSliderMax);
+            }}
+            playLabel="Play regional and country year animation"
+            pauseLabel="Pause regional and country year animation"
+            sliderLabel="Select year for regional and country snapshot"
+            surface
+          />
 
           {/* 6 Region Summary Cards */}
           <div className="region-grid">
