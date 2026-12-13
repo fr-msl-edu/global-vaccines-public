@@ -9,13 +9,15 @@ interface TermTipProps {
   term: string;
   /** Plain-English 1–2 sentence definition. */
   definition: string;
+  /** Optional short source citation displayed at the bottom of the popover. */
+  source?: string;
 }
 
 /**
  * Calm, WCAG 2.1 AA (1.4.13 Content on Hover or Focus) inline glossary tooltip.
  * Opens on mouse hover, keyboard focus, or tap; dismissible with Escape or pointer leave.
  */
-export function TermTip({ children, term, definition }: TermTipProps) {
+export function TermTip({ children, term, definition, source }: TermTipProps) {
   const [open, setOpen] = useState(false);
   const [align, setAlign] = useState<"center" | "left" | "right">("center");
   const [placement, setPlacement] = useState<"top" | "bottom">("top");
@@ -101,6 +103,7 @@ export function TermTip({ children, term, definition }: TermTipProps) {
         >
           <span className="term-tip-title">{term}</span>
           <span className="term-tip-body">{definition}</span>
+          {source && <span className="term-tip-source">Source: {source}</span>}
         </span>
       )}
     </span>

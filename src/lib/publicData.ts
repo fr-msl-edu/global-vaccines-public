@@ -122,46 +122,57 @@ export const FEATURED_COUNTRIES: { id: string; label: string }[] = [
 ];
 
 /** Plain-English inline hover definitions for key public-health and data terms. */
-export const PUBLIC_GLOSSARY: Record<string, { term: string; definition: string }> = {
+export const PUBLIC_GLOSSARY: Record<
+  string,
+  { term: string; definition: string; source: string }
+> = {
   wuenic: {
     term: "WHO & UNICEF Estimates (WUENIC)",
     definition:
       "Annual modelled national vaccination estimates published by WHO and UNICEF combining country health records, household surveys, and expert review. National values are capped at 99%.",
+    source: "WHO GHO IMR 3451; WHO & UNICEF (2026)",
   },
   globalGoal: {
     term: "90% Global Goal (WHO IA2030)",
     definition:
       "Under the World Health Organization's Immunization Agenda 2030, countries aim to reach at least 90% of infants with essential childhood vaccines.",
+    source: "WHO Immunization Agenda 2030 (2020)",
   },
   oneYearOlds: {
     term: "Share of Vaccinated One-Year-Olds",
     definition:
       "The estimated percentage of surviving infants (around age 1) who completed the recommended dose(s) of a vaccine in a given year, always shown on a fixed 0–100% scale.",
+    source: "WHO & UNICEF WUENIC (2026)",
   },
   notInterpolated: {
     term: "Unreported Gaps (No Interpolation)",
     definition:
       "When a country has no estimate for a year, we leave an honest break or show 'Not reported' instead of drawing a straight line or guessing missing numbers.",
+    source: "Munzner (2014); WUENIC data integrity policy",
   },
   worldAverage: {
     term: "World Average (Population-Weighted)",
     definition:
-      "Global coverage across all babies worldwide, weighted by each country's infant population — so more populous countries carry more weight in the global figure.",
+      "Global coverage across all babies worldwide, weighted by each country's surviving infant population from UN World Population Prospects (2024).",
+    source: "WHO & UNICEF (2026); UN DESA WPP (2024)",
   },
   pol3Historical: {
     term: "Historical Polio Series (1980–2024)",
     definition:
       "Our World in Data's 3-dose polio (Pol3) historical series runs through 2024, so 2024 is shown here as the latest available year for Polio.",
+    source: "WHO & UNICEF (2026); Our World in Data (2026)",
   },
   whoRegion: {
     term: "WHO Regions (6 Global Groups)",
     definition:
       "The six official geographic regions used by the World Health Organization — Africa, Americas, Eastern Mediterranean, Europe, South-East Asia, and Western Pacific — covering all 195 countries.",
+    source: "WHO Global Health Observatory (2026)",
   },
   countryAvg: {
     term: "Unweighted Country Average",
     definition:
       "The simple average across reporting countries in a region where every nation counts equally, keeping smaller countries visible alongside larger ones.",
+    source: "Computed from WUENIC (2026) country estimates",
   },
 };
 

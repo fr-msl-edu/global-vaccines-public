@@ -693,6 +693,14 @@ body {
   color: var(--ink-secondary);
 }
 
+.term-tip-source {
+  margin-top: 3px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+}
+
 /* ---------------- Responsive ---------------- */
 
 @media (max-width: 760px) {
