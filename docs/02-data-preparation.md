@@ -4,6 +4,8 @@
 
 This document details the four-stage data preparation pipeline that transforms raw WHO/UNICEF global immunization records into verified, CDN-ready JSON shards powering `global-vaccines-public`.
 
+> **Run this pipeline live in Google Colab:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fr-msl-edu/global-vaccines-public/blob/main/notebooks/data_preparation_and_export.ipynb) ([`notebooks/data_preparation_and_export.ipynb`](../notebooks/data_preparation_and_export.ipynb))
+
 ---
 
 ## Stage 1 · Acquisition

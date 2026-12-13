@@ -19,6 +19,7 @@ Designed for everyday readers and students with plain-English vaccine names, gen
 
 - **[`data/raw/`](./data/raw/):** Unmodified source datasets (`global-vaccination-coverage.csv` — `9,473 × 12` wide, `global-vaccination-coverage.metadata.json`, WHO GHO `country_who_region.csv`, and SHA-256 `MANIFEST.json`).
 - **[`public/data/`](./public/data/):** The exact same underlying values restructured via [`scripts/export_data.py`](./scripts/export_data.py) into `229` fast-loading static JSON shards (`meta.json`, `219` per-entity `series/*.json`, and `9` per-vaccine `matrix/*.json`, `1.62 MB` total) so the Next.js app runs on Vercel with zero backend or database.
+- **Interactive Python Notebook (Google Colab):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fr-msl-edu/global-vaccines-public/blob/main/notebooks/data_preparation_and_export.ipynb) — Run the full 4-stage data preparation, audit, exploration, and JSON sharding pipeline directly in your browser ([`notebooks/data_preparation_and_export.ipynb`](./notebooks/data_preparation_and_export.ipynb)).
 
 ## Run Locally
 
