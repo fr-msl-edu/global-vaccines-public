@@ -56,7 +56,6 @@ export function PublicExplorer({
 
   const [selectedCountryId, setSelectedCountryId] = useState<string>(initialCountry.id);
   const [regionFilter, setRegionFilter] = useState<string>("ALL");
-  const [listSearch, setListSearch] = useState("");
   const [listSort, setListSort] = useState<CountrySort>("needs_support");
   const [showAllStoryCountries, setShowAllStoryCountries] = useState(false);
 
@@ -582,10 +581,8 @@ export function PublicExplorer({
   }, [meta.whoRegions, activeMatrix, yearIdx]);
 
   const rankedCountries = useMemo(() => {
-    const q = listSearch.trim().toLowerCase();
     const filtered = activeMatrix.countries.filter((c) => {
       if (regionFilter !== "ALL" && c.whoRegion !== regionFilter) return false;
-      if (q && !c.name.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -608,7 +605,7 @@ export function PublicExplorer({
       }
       return a.name.localeCompare(b.name);
     });
-  }, [activeMatrix, regionFilter, listSearch, listSort, yearIdx]);
+  }, [activeMatrix, regionFilter, listSort, yearIdx]);
 
   const visibleCountries =
     isDash || showAllStoryCountries ? rankedCountries : rankedCountries.slice(0, 12);
@@ -1090,20 +1087,11 @@ export function PublicExplorer({
           </div>
 
           <div className="list-toolbar">
-            <input
-              id="snapshot-search"
-              type="search"
-              className="clean-input"
-              placeholder={`Filter ${rankedCountries.length} countries…`}
-              value={listSearch}
-              onChange={(e) => setListSearch(e.target.value)}
-              aria-label="Filter country list"
-            />
             <div className="sort-pills" role="group" aria-label="Sort countries">
               {(
                 [
-                  ["needs_support", "Lowest"],
-                  ["highest", "Highest"],
+                  ["needs_support", "Needs attention"],
+                  ["highest", "Highest coverage"],
                   ["alpha", "A–Z"],
                 ] as const
               ).map(([key, label]) => (
@@ -1118,6 +1106,7 @@ export function PublicExplorer({
                 </button>
               ))}
             </div>
+            <span className="panel-meta">{rankedCountries.length} countries</span>
           </div>
 
           <div className={isDash ? "country-rows-scroll" : "country-rows-story"}>
