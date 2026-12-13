@@ -623,23 +623,33 @@ export function PublicExplorer({
             <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> Global Health Data ·
             1980–2025
           </p>
-          <div className="color-mode-bar" role="group" aria-label="Chart color style">
-            <span className="color-mode-label">Chart color:</span>
+          <div className="color-segmented" role="group" aria-label="Chart color style">
             <button
               type="button"
-              className={chartColorMode === "single" ? "chip active" : "chip"}
+              className={chartColorMode === "single" ? "seg-btn active" : "seg-btn"}
               aria-pressed={chartColorMode === "single"}
+              title="Use single Deep Cobalt blue across all charts"
               onClick={() => setChartColorMode("single")}
             >
-              Single blue
+              <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+                <circle cx="7" cy="7" r="5.5" fill="#1C5CAB" />
+              </svg>
+              <span>Single blue</span>
             </button>
             <button
               type="button"
-              className={chartColorMode === "by_vaccine" ? "chip active" : "chip"}
+              className={chartColorMode === "by_vaccine" ? "seg-btn active" : "seg-btn"}
               aria-pressed={chartColorMode === "by_vaccine"}
+              title="Use a distinct color for each of the 9 vaccines"
               onClick={() => setChartColorMode("by_vaccine")}
             >
-              By vaccine
+              <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+                <circle cx="4" cy="4" r="2.7" fill="#C2410C" />
+                <circle cx="10" cy="4" r="2.7" fill="#C81E3A" />
+                <circle cx="4" cy="10" r="2.7" fill="#15803D" />
+                <circle cx="10" cy="10" r="2.7" fill="#7C3AED" />
+              </svg>
+              <span>By vaccine</span>
             </button>
           </div>
         </div>

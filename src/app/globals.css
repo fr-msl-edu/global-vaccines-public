@@ -241,32 +241,48 @@ body {
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
 }
 
-.vaccine-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px 16px;
-  margin-top: 2px;
-}
-
 .vaccine-explainer {
-  margin: 0;
-  flex: 1 1 360px;
+  margin: 2px 0 0;
   font-size: 0.9rem;
   color: var(--ink-secondary);
 }
 
-.color-mode-bar {
+.color-segmented {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
   flex-shrink: 0;
 }
 
-.color-mode-label {
-  font-size: 0.8rem;
+.seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
   color: var(--ink-secondary);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.seg-btn:hover {
+  color: var(--ink);
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(21, 21, 19, 0.1);
 }
 
 /* ---------------- Editorial Cards & Charts ---------------- */
