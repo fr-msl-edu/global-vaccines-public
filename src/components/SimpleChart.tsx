@@ -57,6 +57,14 @@ export function SimpleChart({
       Plotly.react(hostRef.current, data, { ...layout, height }, config);
     });
 
+    return () => {
+      cancelled = true;
+    };
+  }, [data, layout, filename, height]);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
     let lastWidth = el.clientWidth;
     const ro = new ResizeObserver(() => {
       if (!hostRef.current) return;
@@ -68,12 +76,8 @@ export function SimpleChart({
       });
     });
     ro.observe(el);
-
-    return () => {
-      cancelled = true;
-      ro.disconnect();
-    };
-  }, [data, layout, filename, height]);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <div

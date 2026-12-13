@@ -47,6 +47,10 @@ export function PublicExplorer({
   const [listSearch, setListSearch] = useState("");
   const [listSort, setListSort] = useState<CountrySort>("needs_support");
   const [showAllCountries, setShowAllCountries] = useState(false);
+  const [globalLineYear, setGlobalLineYear] = useState<number>(meta.yearMax);
+  const [isPlayingGlobalLine, setIsPlayingGlobalLine] = useState(false);
+  const [countryLineYear, setCountryLineYear] = useState<number>(meta.yearMax);
+  const [isPlayingCountryLine, setIsPlayingCountryLine] = useState(false);
   const [countryBarYear, setCountryBarYear] = useState<number>(meta.yearMax);
   const [isPlayingCountryBars, setIsPlayingCountryBars] = useState(false);
   const [worldSnapshotYear, setWorldSnapshotYear] = useState<number>(meta.yearMax);
@@ -125,40 +129,82 @@ export function PublicExplorer({
     meta.attainment[selectedVaccine]?.[String(displayYear)]?.["90"] ?? null;
 
   // ---------------- Section 1: Calm Global Trend Chart ----------------
+  const globalFullLine = useMemo(() => buildHonestLineData(worldSeries), [worldSeries]);
+  const globalStartYr = globalFullLine.years[0] ?? meta.yearMin;
+  const globalEndYr = globalFullLine.years[globalFullLine.years.length - 1] ?? meta.yearMax;
+  const effectiveGlobalYear = Math.min(globalEndYr, Math.max(globalStartYr, globalLineYear));
+
+  useEffect(() => {
+    if (!isPlayingGlobalLine) return;
+    const timer = window.setInterval(() => {
+      setGlobalLineYear((prev) => {
+        const clamped = Math.min(globalEndYr, Math.max(globalStartYr, prev));
+        if (clamped >= globalEndYr) {
+          setIsPlayingGlobalLine(false);
+          return globalEndYr;
+        }
+        return clamped + 1;
+      });
+    }, 180);
+    return () => window.clearInterval(timer);
+  }, [isPlayingGlobalLine, globalStartYr, globalEndYr]);
+
+  const togglePlayGlobalLine = () => {
+    if (isPlayingGlobalLine) {
+      setIsPlayingGlobalLine(false);
+    } else {
+      if (effectiveGlobalYear >= globalEndYr) setGlobalLineYear(globalStartYr);
+      setIsPlayingGlobalLine(true);
+    }
+  };
+
   const globalChart = useMemo(() => {
-    const line = buildHonestLineData(worldSeries);
+    const years: number[] = [];
+    const values: (number | null)[] = [];
+    let visibleLatest: { year: number; value: number } | null = null;
+    for (let i = 0; i < globalFullLine.years.length; i++) {
+      const yr = globalFullLine.years[i];
+      if (yr > effectiveGlobalYear) break;
+      const v = globalFullLine.values[i];
+      years.push(yr);
+      values.push(v);
+      if (v !== null) visibleLatest = { year: yr, value: v };
+    }
+
+    const nonNullCount = values.filter((v) => v !== null).length;
     const data: Data[] = [
       {
         type: "scatter",
-        x: line.years,
-        y: line.values,
-        mode: "lines",
+        x: years,
+        y: values,
+        mode: nonNullCount >= 2 ? "lines" : "markers",
         name: "World average",
         connectgaps: false,
         line: { color: PUBLIC_COLORS.accent, width: 3 },
+        marker: { color: PUBLIC_COLORS.accent, size: 8 },
         fill: "tozeroy",
         fillcolor: PUBLIC_COLORS.accentSoft,
         hovertemplate: "<b>%{x}</b><br>World average: <b>%{y:.0f}%</b> of babies<extra></extra>",
       },
     ];
 
-    if (worldLatest) {
+    if (visibleLatest) {
       data.push({
         type: "scatter",
-        x: [worldLatest.year],
-        y: [worldLatest.value],
+        x: [visibleLatest.year],
+        y: [visibleLatest.value],
         mode: "markers+text",
         showlegend: false,
         marker: { color: PUBLIC_COLORS.accent, size: 10 },
-        text: [`  ${Math.round(worldLatest.value)}% (${worldLatest.year})`],
+        text: [`  ${Math.round(visibleLatest.value)}% (${visibleLatest.year})`],
         textposition: "middle right",
         textfont: { size: 13, color: PUBLIC_COLORS.ink },
         hoverinfo: "skip",
       });
     }
 
-    const startYr = line.years[0] ?? meta.yearMin;
-    const endYr = line.years[line.years.length - 1] ?? meta.yearMax;
+    const startYr = globalStartYr;
+    const endYr = globalEndYr;
     const span = Math.max(1, endYr - startYr);
     const step = span >= 20 ? 5 : span >= 10 ? 2 : 1;
     const tickvals: number[] = [];
@@ -180,6 +226,7 @@ export function PublicExplorer({
       },
       xaxis: {
         range: [startYr - 0.5, endYr + Math.max(3, span * 0.14)],
+        fixedrange: true,
         tickmode: "array",
         tickvals,
         showgrid: false,
@@ -256,15 +303,70 @@ export function PublicExplorer({
     };
 
     return { data, layout };
-  }, [worldSeries, worldLatest, meta.yearMin, meta.yearMax]);
+  }, [globalFullLine, globalStartYr, globalEndYr, effectiveGlobalYear]);
 
   // ---------------- Section 2: Country vs. World Comparison Chart ----------------
-  const countryComparisonChart = useMemo(() => {
+  const countryFullLines = useMemo(() => {
     const cLine = buildHonestLineData(countryData.series[selectedVaccine]);
     const wLine = buildHonestLineData(world.series[selectedVaccine]);
     const allYears = [...cLine.years, ...wLine.years];
     const startYr = allYears.length > 0 ? Math.min(...allYears) : meta.yearMin;
     const endYr = allYears.length > 0 ? Math.max(...allYears) : meta.yearMax;
+    return { cLine, wLine, startYr, endYr };
+  }, [countryData, world, selectedVaccine, meta.yearMin, meta.yearMax]);
+
+  const effectiveCountryLineYear = Math.min(
+    countryFullLines.endYr,
+    Math.max(countryFullLines.startYr, countryLineYear),
+  );
+
+  useEffect(() => {
+    if (!isPlayingCountryLine) return;
+    const timer = window.setInterval(() => {
+      setCountryLineYear((prev) => {
+        const clamped = Math.min(
+          countryFullLines.endYr,
+          Math.max(countryFullLines.startYr, prev),
+        );
+        if (clamped >= countryFullLines.endYr) {
+          setIsPlayingCountryLine(false);
+          return countryFullLines.endYr;
+        }
+        return clamped + 1;
+      });
+    }, 180);
+    return () => window.clearInterval(timer);
+  }, [isPlayingCountryLine, countryFullLines.startYr, countryFullLines.endYr]);
+
+  const togglePlayCountryLine = () => {
+    if (isPlayingCountryLine) {
+      setIsPlayingCountryLine(false);
+    } else {
+      if (effectiveCountryLineYear >= countryFullLines.endYr) {
+        setCountryLineYear(countryFullLines.startYr);
+      }
+      setIsPlayingCountryLine(true);
+    }
+  };
+
+  const countryComparisonChart = useMemo(() => {
+    const { cLine, wLine, startYr, endYr } = countryFullLines;
+    const sliceUpTo = (line: { years: number[]; values: (number | null)[] }, maxYr: number) => {
+      const years: number[] = [];
+      const values: (number | null)[] = [];
+      for (let i = 0; i < line.years.length; i++) {
+        if (line.years[i] > maxYr) break;
+        years.push(line.years[i]);
+        values.push(line.values[i]);
+      }
+      return { years, values };
+    };
+
+    const wVis = sliceUpTo(wLine, effectiveCountryLineYear);
+    const cVis = sliceUpTo(cLine, effectiveCountryLineYear);
+    const wNonNull = wVis.values.filter((v) => v !== null).length;
+    const cNonNull = cVis.values.filter((v) => v !== null).length;
+
     const span = Math.max(1, endYr - startYr);
     const step = span >= 20 ? 5 : span >= 10 ? 2 : 1;
     const tickvals: number[] = [];
@@ -276,19 +378,20 @@ export function PublicExplorer({
     const data: Data[] = [
       {
         type: "scatter",
-        x: wLine.years,
-        y: wLine.values,
-        mode: "lines",
+        x: wVis.years,
+        y: wVis.values,
+        mode: wNonNull >= 2 ? "lines" : "markers",
         name: "World average",
         connectgaps: false,
         line: { color: PUBLIC_COLORS.baseline, width: 2, dash: "dash" },
+        marker: { color: PUBLIC_COLORS.baseline, size: 6 },
         hovertemplate: "World average: <b>%{y:.0f}%</b><extra></extra>",
       },
       {
         type: "scatter",
-        x: cLine.years,
-        y: cLine.values,
-        mode: cLine.values.filter((v) => v !== null).length >= 3 ? "lines" : "markers",
+        x: cVis.years,
+        y: cVis.values,
+        mode: cNonNull >= 2 ? "lines" : "markers",
         name: countryData.name,
         connectgaps: false,
         line: { color: PUBLIC_COLORS.accent, width: 3 },
@@ -313,6 +416,7 @@ export function PublicExplorer({
       },
       xaxis: {
         range: [startYr - 0.5, endYr + 1],
+        fixedrange: true,
         tickmode: "array",
         tickvals,
         showgrid: false,
@@ -359,7 +463,7 @@ export function PublicExplorer({
     };
 
     return { data, layout };
-  }, [countryData, world, selectedVaccine, meta.yearMin, meta.yearMax]);
+  }, [countryFullLines, effectiveCountryLineYear, countryData.name]);
 
   // Filtered country dropdown list
   const dropdownCountries = useMemo(() => {
@@ -642,6 +746,59 @@ export function PublicExplorer({
               ariaLabel={`Global vaccination coverage trend for ${vaccineInfo.shortName}`}
               height={360}
             />
+            <div className="year-slider-bar">
+              <button
+                type="button"
+                className={isPlayingGlobalLine ? "play-btn playing" : "play-btn"}
+                aria-label={
+                  isPlayingGlobalLine
+                    ? "Pause global trend animation"
+                    : "Play global trend animation over time"
+                }
+                aria-pressed={isPlayingGlobalLine}
+                onClick={togglePlayGlobalLine}
+              >
+                {isPlayingGlobalLine ? (
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                    <rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <polygon points="2.5,1.5 10.5,6 2.5,10.5" fill="currentColor" />
+                  </svg>
+                )}
+              </button>
+              <span className="year-bound">{globalStartYr}</span>
+              <input
+                id="global-line-year"
+                type="range"
+                className="year-slider"
+                min={globalStartYr}
+                max={globalEndYr}
+                step={1}
+                value={effectiveGlobalYear}
+                onChange={(e) => {
+                  setIsPlayingGlobalLine(false);
+                  setGlobalLineYear(Number(e.target.value));
+                }}
+                aria-label="Scrub global vaccination trend up to selected year"
+              />
+              <span className="year-bound">{globalEndYr}</span>
+              <span className="year-readout">{effectiveGlobalYear}</span>
+              {effectiveGlobalYear !== globalEndYr && (
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => {
+                    setIsPlayingGlobalLine(false);
+                    setGlobalLineYear(globalEndYr);
+                  }}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
           </div>
 
           {/* 3 short plain-English story takeaways */}
@@ -756,6 +913,59 @@ export function PublicExplorer({
               ariaLabel={`${countryData.name} compared to World average for ${vaccineInfo.shortName}`}
               height={340}
             />
+            <div className="year-slider-bar">
+              <button
+                type="button"
+                className={isPlayingCountryLine ? "play-btn playing" : "play-btn"}
+                aria-label={
+                  isPlayingCountryLine
+                    ? `Pause ${countryData.name} vs. World animation`
+                    : `Play ${countryData.name} vs. World animation over time`
+                }
+                aria-pressed={isPlayingCountryLine}
+                onClick={togglePlayCountryLine}
+              >
+                {isPlayingCountryLine ? (
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                    <rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <polygon points="2.5,1.5 10.5,6 2.5,10.5" fill="currentColor" />
+                  </svg>
+                )}
+              </button>
+              <span className="year-bound">{countryFullLines.startYr}</span>
+              <input
+                id="country-line-year"
+                type="range"
+                className="year-slider"
+                min={countryFullLines.startYr}
+                max={countryFullLines.endYr}
+                step={1}
+                value={effectiveCountryLineYear}
+                onChange={(e) => {
+                  setIsPlayingCountryLine(false);
+                  setCountryLineYear(Number(e.target.value));
+                }}
+                aria-label={`Scrub ${countryData.name} vs. World trend up to selected year`}
+              />
+              <span className="year-bound">{countryFullLines.endYr}</span>
+              <span className="year-readout">{effectiveCountryLineYear}</span>
+              {effectiveCountryLineYear !== countryFullLines.endYr && (
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => {
+                    setIsPlayingCountryLine(false);
+                    setCountryLineYear(countryFullLines.endYr);
+                  }}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Simple 0–100% progress bars for all 9 vaccines with Year slider */}
