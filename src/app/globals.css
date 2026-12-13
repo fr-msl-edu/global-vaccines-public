@@ -68,8 +68,17 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
+.hero-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+}
+
 .eyebrow {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.06em;

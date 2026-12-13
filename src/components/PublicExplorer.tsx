@@ -618,10 +618,31 @@ export function PublicExplorer({
 
       {/* Quiet Editorial Hero */}
       <header className="hero">
-        <p className="eyebrow">
-          <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> Global Health Data ·
-          1980–2025
-        </p>
+        <div className="hero-top-row">
+          <p className="eyebrow">
+            <TermTip {...PUBLIC_GLOSSARY.wuenic}>WHO &amp; UNICEF</TermTip> Global Health Data ·
+            1980–2025
+          </p>
+          <div className="color-mode-bar" role="group" aria-label="Chart color style">
+            <span className="color-mode-label">Chart color:</span>
+            <button
+              type="button"
+              className={chartColorMode === "single" ? "chip active" : "chip"}
+              aria-pressed={chartColorMode === "single"}
+              onClick={() => setChartColorMode("single")}
+            >
+              Single blue
+            </button>
+            <button
+              type="button"
+              className={chartColorMode === "by_vaccine" ? "chip active" : "chip"}
+              aria-pressed={chartColorMode === "by_vaccine"}
+              onClick={() => setChartColorMode("by_vaccine")}
+            >
+              By vaccine
+            </button>
+          </div>
+        </div>
         <h1 className="hero-title">How Many Babies Around the World Are Vaccinated?</h1>
         <p className="hero-lead">
           A simple look at 45 years of childhood immunization across 195 countries — where coverage
@@ -754,38 +775,16 @@ export function PublicExplorer({
               </div>
             )}
 
-            <div className="vaccine-meta-row">
-              <p className="vaccine-explainer">
-                <strong>{vaccineInfo.plainName}:</strong> {vaccineInfo.description}{" "}
-                <button
-                  type="button"
-                  className="cite-link"
-                  onClick={() => jumpToRef(vaccineInfo.citationId)}
-                >
-                  ({vaccineInfo.citation})
-                </button>
-              </p>
-
-              <div className="color-mode-bar" role="group" aria-label="Chart color style">
-                <span className="color-mode-label">Chart color:</span>
-                <button
-                  type="button"
-                  className={chartColorMode === "single" ? "chip active" : "chip"}
-                  aria-pressed={chartColorMode === "single"}
-                  onClick={() => setChartColorMode("single")}
-                >
-                  Single blue
-                </button>
-                <button
-                  type="button"
-                  className={chartColorMode === "by_vaccine" ? "chip active" : "chip"}
-                  aria-pressed={chartColorMode === "by_vaccine"}
-                  onClick={() => setChartColorMode("by_vaccine")}
-                >
-                  By vaccine
-                </button>
-              </div>
-            </div>
+            <p className="vaccine-explainer">
+              <strong>{vaccineInfo.plainName}:</strong> {vaccineInfo.description}{" "}
+              <button
+                type="button"
+                className="cite-link"
+                onClick={() => jumpToRef(vaccineInfo.citationId)}
+              >
+                ({vaccineInfo.citation})
+              </button>
+            </p>
           </div>
 
           <div className="editorial-card">

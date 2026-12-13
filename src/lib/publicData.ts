@@ -24,8 +24,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "The standard 3-dose infant vaccine used worldwide to measure how well routine child health services reach every baby.",
     citation: "WHO, 2026b",
     citationId: "ref-who-cov",
-    color: "#1C5CAB", // 6.63:1 on white (Deep Cobalt)
-    colorSoft: "rgba(28, 92, 171, 0.12)",
+    color: "#A85108", // 5.46:1 on white (Amber Copper — distinct from Deep Cobalt UI)
+    colorSoft: "rgba(168, 81, 8, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: true,
@@ -80,8 +80,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "Conjugate vaccine protecting babies against bacterial meningitis and severe pneumonia caused by Hib.",
     citation: "WHO, 2012, 2026b",
     citationId: "ref-who-hib",
-    color: "#A84A08", // 5.76:1 on white (Burnt Ochre)
-    colorSoft: "rgba(168, 74, 8, 0.12)",
+    color: "#6B4C3B", // 7.71:1 on white (Warm Umber)
+    colorSoft: "rgba(107, 76, 59, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
