@@ -17,6 +17,7 @@ import {
 } from "@/lib/publicData";
 import type { EntitySeriesPayload, MatrixPayload, MetaPayload } from "@/lib/types";
 
+import { CountryCombobox } from "./CountryCombobox";
 import { SimpleChart } from "./SimpleChart";
 import { TermTip } from "./TermTip";
 import { YearSlider } from "./YearSlider";
@@ -54,7 +55,6 @@ export function PublicExplorer({
   const [chartColorMode, setChartColorMode] = useState<ChartColorMode>("single");
 
   const [selectedCountryId, setSelectedCountryId] = useState<string>(initialCountry.id);
-  const [countrySearch, setCountrySearch] = useState("");
   const [regionFilter, setRegionFilter] = useState<string>("ALL");
   const [listSearch, setListSearch] = useState("");
   const [listSort, setListSort] = useState<CountrySort>("needs_support");
@@ -505,19 +505,6 @@ export function PublicExplorer({
     return { data, layout };
   }, [countryFullLines, effectiveCountryLineYear, countryData.name, activeChartColor]);
 
-  // Filtered country dropdown list
-  const dropdownCountries = useMemo(() => {
-    const q = countrySearch.trim().toLowerCase();
-    const list = q
-      ? countriesOnly.filter((c) => c.name.toLowerCase().includes(q))
-      : countriesOnly;
-    if (!list.some((c) => c.id === selectedCountryId)) {
-      const active = countriesOnly.find((c) => c.id === selectedCountryId);
-      if (active) return [active, ...list];
-    }
-    return list;
-  }, [countriesOnly, countrySearch, selectedCountryId]);
-
   // ---------------- Region Summaries & Country Snapshot ----------------
   const activeAntigenMeta = meta.antigens.find((a) => a.code === selectedVaccine);
   const worldSliderMin = activeAntigenMeta?.seriesStart ?? meta.yearMin;
@@ -630,7 +617,6 @@ export function PublicExplorer({
 
   const selectCountry = (countryId: string) => {
     setSelectedCountryId(countryId);
-    setCountrySearch("");
     if (!isDash || (typeof window !== "undefined" && window.innerWidth < 1180)) {
       countryPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -954,31 +940,12 @@ export function PublicExplorer({
             </span>
           </div>
 
-          {/* Clean Country Search & Dropdown (No cluttered quick-pick chips) */}
-          <div className="country-inputs">
-            <input
-              id="country-search-input"
-              type="search"
-              className="clean-input"
-              placeholder="Search 195 countries…"
-              value={countrySearch}
-              onChange={(e) => setCountrySearch(e.target.value)}
-              aria-label="Search countries"
-            />
-            <select
-              id="country-select"
-              className="clean-select"
-              value={selectedCountryId}
-              onChange={(e) => setSelectedCountryId(e.target.value)}
-              aria-label="Select a country"
-            >
-              {dropdownCountries.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Unified Searchable Country Combobox (Search + Dropdown in one field) */}
+          <CountryCombobox
+            countries={countriesOnly}
+            selectedId={selectedCountryId}
+            onSelect={(id) => setSelectedCountryId(id)}
+          />
 
           <div className="panel-chart-wrap country-chart-wrap">
             <SimpleChart
