@@ -154,8 +154,6 @@ export function PublicExplorer({
   const world2019 = getValueAtYear(world, selectedVaccine, 2019);
   const world2021 = getValueAtYear(world, selectedVaccine, 2021);
   const displayYear = worldLatest?.year ?? meta.yearMax;
-  const pandemicDelta =
-    world2019 !== null && world2021 !== null ? Math.round(world2021 - world2019) : null;
 
   const attainment =
     meta.attainment[selectedVaccine]?.[String(displayYear)]?.["90"] ?? null;
@@ -755,40 +753,6 @@ export function PublicExplorer({
 
             {topSwitches}
           </div>
-
-          <div className="kpi-cards-row" aria-label="Headline global indicators">
-            <div className="kpi-card">
-              <span className="kpi-val">
-                {worldLatest ? `${Math.round(worldLatest.value)}%` : "—"}
-              </span>
-              <span className="kpi-lbl">
-                World average ({displayYear}) for {vaccineInfo.shortName}
-              </span>
-            </div>
-            <div className="kpi-card">
-              <span className="kpi-val">
-                {attainment ? `${attainment[0]} of ${attainment[1]}` : "—"}
-              </span>
-              <span className="kpi-lbl">
-                countries reached the{" "}
-                <TermTip {...PUBLIC_GLOSSARY.globalGoal}>≥ 90% goal</TermTip> ({displayYear})
-              </span>
-            </div>
-            <div className="kpi-card">
-              <span className="kpi-val">
-                {pandemicDelta !== null
-                  ? `${pandemicDelta > 0 ? "+" : ""}${pandemicDelta} pts`
-                  : worldEarliest
-                    ? `${Math.round(worldEarliest.value)}%`
-                    : "—"}
-              </span>
-              <span className="kpi-lbl">
-                {pandemicDelta !== null
-                  ? "pandemic shift (2019–2021)"
-                  : `world starting coverage (${worldEarliest?.year})`}
-              </span>
-            </div>
-          </div>
         </header>
       ) : (
         <header className="story-hero">
@@ -886,38 +850,60 @@ export function PublicExplorer({
             sliderLabel="Scrub global vaccination trend up to selected year"
           />
 
-          <div className={isDash ? "takeaway-stack" : "takeaway-grid"}>
-            <div className="takeaway-card">
-              <span className="takeaway-kicker">Where it started</span>
-              <p className="takeaway-text">
-                {worldEarliest
-                  ? `In ${worldEarliest.year}, ${Math.round(worldEarliest.value)}% of babies received ${vaccineInfo.shortName} worldwide.`
-                  : "Global tracking began in 1980."}
-              </p>
+          {isDash ? (
+            <div className="dash-kpi-pair" aria-label="Headline global indicators">
+              <div className="dash-kpi-card">
+                <span className="kpi-val">
+                  {worldLatest ? `${Math.round(worldLatest.value)}%` : "—"}
+                </span>
+                <span className="kpi-lbl">
+                  World average ({displayYear}) for {vaccineInfo.shortName}
+                </span>
+              </div>
+              <div className="dash-kpi-card">
+                <span className="kpi-val">
+                  {attainment ? `${attainment[0]} of ${attainment[1]}` : "—"}
+                </span>
+                <span className="kpi-lbl">
+                  countries reached the{" "}
+                  <TermTip {...PUBLIC_GLOSSARY.globalGoal}>≥ 90% goal</TermTip> ({displayYear})
+                </span>
+              </div>
             </div>
-            <div className="takeaway-card">
-              <span className="takeaway-kicker">Pandemic period (2019–2021)</span>
-              <p className="takeaway-text">
-                {world2019 !== null && world2021 !== null
-                  ? world2021 < world2019
-                    ? `During COVID-19 disruptions, global coverage dipped from ${Math.round(world2019)}% to ${Math.round(world2021)}%.`
-                    : `Global coverage moved from ${Math.round(world2019)}% in 2019 to ${Math.round(world2021)}% in 2021.`
-                  : "Series started later or did not cover both years."}
-              </p>
+          ) : (
+            <div className="takeaway-grid">
+              <div className="takeaway-card">
+                <span className="takeaway-kicker">Where it started</span>
+                <p className="takeaway-text">
+                  {worldEarliest
+                    ? `In ${worldEarliest.year}, ${Math.round(worldEarliest.value)}% of babies received ${vaccineInfo.shortName} worldwide.`
+                    : "Global tracking began in 1980."}
+                </p>
+              </div>
+              <div className="takeaway-card">
+                <span className="takeaway-kicker">Pandemic period (2019–2021)</span>
+                <p className="takeaway-text">
+                  {world2019 !== null && world2021 !== null
+                    ? world2021 < world2019
+                      ? `During COVID-19 disruptions, global coverage dipped from ${Math.round(world2019)}% to ${Math.round(world2021)}%.`
+                      : `Global coverage moved from ${Math.round(world2019)}% in 2019 to ${Math.round(world2021)}% in 2021.`
+                    : "Series started later or did not cover both years."}
+                </p>
+              </div>
+              <div className="takeaway-card">
+                <span className="takeaway-kicker">Latest ({displayYear})</span>
+                <p className="takeaway-text">
+                  {worldLatest
+                    ? `${Math.round(worldLatest.value)}% of babies reached globally — ${
+                        Math.round(worldLatest.value) >= 90
+                          ? "meeting the 90% goal."
+                          : `${90 - Math.round(worldLatest.value)} points short of the 90% goal.`
+                      }`
+                    : "No recent global estimate available."}
+                </p>
+              </div>
             </div>
-            <div className="takeaway-card">
-              <span className="takeaway-kicker">Latest ({displayYear})</span>
-              <p className="takeaway-text">
-                {worldLatest
-                  ? `${Math.round(worldLatest.value)}% of babies reached globally — ${
-                      Math.round(worldLatest.value) >= 90
-                        ? "meeting the 90% goal."
-                        : `${90 - Math.round(worldLatest.value)} points short of the 90% goal.`
-                    }`
-                  : "No recent global estimate available."}
-              </p>
-            </div>
-          </div>
+          )}
         </section>
 
         {/* ============================================================
