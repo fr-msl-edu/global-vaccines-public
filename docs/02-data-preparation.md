@@ -139,15 +139,4 @@ Exploratory data analysis surfaced the empirical story that anchors the three se
 | **Africa** | `47` | `16` | `34.0%` | `82%` |
 | **Global Total** | **`195`** | **`107`** | **`54.9%`** | — |
 
-### 4.3 Country-Level Extremes & Illustrative Trajectories (`DTP3`, 2025)
-
-- **Lowest coverage countries in 2025 (sorted by *Needs most support*):** Yemen (`39%`), Papua New Guinea (`43%`), Central African Republic (`46%`), Venezuela (`50%`), and Azerbaijan (`51%`).
-- **Featured quick-pick trajectories (`Section 02`):**
-  - **India:** Rose from `6%` (1980) to `91%` (2019), dipped to `85%` (2021), and rebounded to `95%` (2025) — surpassing both the world average and the 90% goal.
-  - **United States:** Stable above target (`96%` in 1980; `94%` across 2019, 2021, and 2025).
-  - **Brazil:** Rebounded from `70%` (2019) and `68%` (2021) to `86%` (2025), now `1` point above the world average.
-  - **Philippines:** Dipped from `84%` (2019) to `69%` (2021), recovering partially to `71%` (2025).
-  - **Nigeria:** Dipped from `66%` (2019) to `50%` (2021), recovering to `62%` (2025).
-  - **Kenya:** Maintained high coverage (`93%` in 2019, `95%` in 2021), easing slightly to `88%` in 2025.
-
-These exploratory findings directly shaped Section 2's six featured quick-pick chips (`USA`, `IND`, `NGA`, `BRA`, `PHL`, `KEN`), giving first-time readers an immediate cross-section of high-stability, rapid-recovery, and high-need national trajectories across five WHO regions.
+Individual country comparisons are left directly to the interactive charts in **Section 02** (Country vs. World average line chart and 9-vaccine progress bars) and the sortable country snapshot in **Section 03** so readers can inspect any of the 195 countries on their own without pre-written per-country commentary.

@@ -40,9 +40,9 @@ $$L = 0.2126 \cdot R_{\text{lin}} + 0.7152 \cdot G_{\text{lin}} + 0.0722 \cdot B
 
 | Foreground | Background | Usage Context | Verified Ratio | WCAG 2.1 Standard |
 |---|---|---|---|---|
-| `#151513` (ink) | `#FFFFFF` (surface) | Headings, verdict/card body text, world ticks | **18.28 : 1** | **AAA** (≥ 7:1) |
+| `#151513` (ink) | `#FFFFFF` (surface) | Headings, card body text, world ticks | **18.28 : 1** | **AAA** (≥ 7:1) |
 | `#151513` (ink) | `#FAF9F6` (paper) | Hero title, section headings | **17.37 : 1** | **AAA** (≥ 7:1) |
-| `#151513` (ink) | `#EEF4FB` (accent-soft) | Section 02 verdict card text, active region text | **16.52 : 1** | **AAA** (≥ 7:1) |
+| `#151513` (ink) | `#EEF4FB` (accent-soft) | Active region card text, hover term highlight | **16.52 : 1** | **AAA** (≥ 7:1) |
 | `#151513` (ink) | `#F3F2EC` (surface-soft) | Takeaway card body text, highlighted vaccine row | **16.30 : 1** | **AAA** (≥ 7:1) |
 | `#57554F` (ink-secondary) | `#FFFFFF` (surface) | Axis ticks, chart annotations, card subtitles | **7.45 : 1** | **AAA** (≥ 7:1) |
 | `#57554F` (ink-secondary) | `#FAF9F6` (paper) | Hero lead, section subtitles, footer attribution | **7.08 : 1** | **AAA** (≥ 7:1) |

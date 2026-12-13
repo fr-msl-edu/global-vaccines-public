@@ -244,10 +244,6 @@ export function PublicExplorer({
   }, [worldSeries, worldLatest, meta.yearMin, meta.yearMax]);
 
   // ---------------- Section 2: Country vs. World Comparison Chart ----------------
-  const countryLatest = getLatestPoint(countryData.series[selectedVaccine]);
-  const countryAtDisplayYear = getValueAtYear(countryData, selectedVaccine, displayYear);
-  const worldAtDisplayYear = getValueAtYear(world, selectedVaccine, displayYear);
-
   const countryComparisonChart = useMemo(() => {
     const cLine = buildHonestLineData(countryData.series[selectedVaccine]);
     const wLine = buildHonestLineData(world.series[selectedVaccine]);
@@ -424,32 +420,6 @@ export function PublicExplorer({
     setCountrySearch("");
     countrySectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-
-  // Plain-English country verdict
-  const countryVerdict = (() => {
-    if (!hasCountryLoaded) return `Loading ${vaccineInfo.shortName} data…`;
-    if (countryAtDisplayYear === null) {
-      if (countryLatest) {
-        return `No ${vaccineInfo.shortName} report for ${countryData.name} in ${displayYear}. The most recent estimate was ${Math.round(countryLatest.value)}% in ${countryLatest.year}.`;
-      }
-      return `${countryData.name} has not reported estimates for ${vaccineInfo.shortName}.`;
-    }
-    const val = Math.round(countryAtDisplayYear);
-    const wVal = worldAtDisplayYear !== null ? Math.round(worldAtDisplayYear) : null;
-    const goalPhrase =
-      val >= 90
-        ? "meeting the 90% global goal"
-        : `${90 - val} points below the 90% global goal`;
-    const worldPhrase =
-      wVal === null
-        ? ""
-        : val > wVal
-          ? ` (${val - wVal} points above the ${wVal}% world average)`
-          : val < wVal
-            ? ` (${wVal - val} points below the ${wVal}% world average)`
-            : ` (matching the ${wVal}% world average)`;
-    return `In ${displayYear}, about ${val} out of 100 babies in ${countryData.name} received the ${vaccineInfo.shortName} vaccine — ${goalPhrase}${worldPhrase}.`;
-  })();
 
   const mainVaccines = VACCINE_COPY.filter((v) => v.isMain);
   const extraVaccines = VACCINE_COPY.filter((v) => !v.isMain);
@@ -674,11 +644,6 @@ export function PublicExplorer({
                 </button>
               ))}
             </div>
-          </div>
-
-          {/* Plain-English verdict card */}
-          <div className="verdict-card" role="status">
-            <p className="verdict-text">{countryVerdict}</p>
           </div>
 
           {/* Clean 2-line chart: Country vs World */}

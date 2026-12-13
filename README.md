@@ -7,7 +7,7 @@ Designed for everyday readers and students with plain-English vaccine names, gen
 ## Sections
 
 1. **The Big Picture (1980–2025):** One clean trend chart at a time with plain-English vaccine descriptions, the 90% global goal, and 3 clear takeaway cards.
-2. **Look Up Any Country:** Simple country search and quick picks showing a plain-English summary, a **Country vs. World average** trend line, and 0–100% progress bars across all 9 childhood vaccines.
+2. **Look Up Any Country:** Simple country search and quick picks showing a **Country vs. World average** trend line and 0–100% progress bars across all 9 childhood vaccines.
 3. **Around the World:** Clickable WHO region summary cards and a clean, searchable country list sorted by *Needs most support*, *Highest coverage*, or *A–Z*.
 
 ## Design Principles

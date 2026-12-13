@@ -65,8 +65,7 @@ The Python transformation pipeline unpivots the raw table into standardized long
 ### 3.4 Exploratory Findings
 Exploratory analysis surfaced three empirical pillars that structure the dashboard's narrative:
 - **Long-term global expansion with uneven recent recovery:** Global `DTP3` rose from `20%` (`1980`) to `86%` (`2019`), dipped to `81%` (`2021`), and recovered to `85%` (`2025`), still `5` points below the `90%` global target. `MCV1` (`84%`) and `HepB3` (`84%`) follow nearly identical trajectories, while `IPV1` (`86%`, `122/195` countries `≥ 90%`), `PCV3` (`71%`), and `RotaC` (`61%`) show continued scale-up.
-- **Persistent regional inequity (`DTP3`, 2025):** `80.0%` of South-East Asian countries (`8/10`, avg `92%`) and `71.7%` of European countries (`38/53`, avg `90%`) met the `90%` target in `2025`, compared with `34.0%` in Africa (`16/47`, avg `82%`), `48.6%` in the Americas (`17/35`, avg `87%`), `53.6%` in the Western Pacific (`15/28`, avg `87%`), and `59.1%` in the Eastern Mediterranean (`13/22`, avg `85%`).
-- **Sharp national contrasts (`DTP3`, 2025):** Lowest coverage levels occur in Yemen (`39%`), Papua New Guinea (`43%`), Central African Republic (`46%`), Venezuela (`50%`), and Azerbaijan (`51%`), whereas India rose from `6%` (`1980`) to `95%` (`2025`) and Brazil rebounded from `68%` (`2021`) to `86%` (`2025`).
+- **Persistent regional inequity (`DTP3`, 2025):** `80.0%` of South-East Asian countries (`8/10`, avg `92%`) and `71.7%` of European countries (`38/53`, avg `90%`) met the `90%` target in `2025`, compared with `34.0%` in Africa (`16/47`, avg `82%`), `48.6%` in the Americas (`17/35`, avg `87%`), `53.6%` in the Western Pacific (`15/28`, avg `87%`), and `59.1%` in the Eastern Mediterranean (`13/22`, avg `85%`). Individual country-level comparisons are explored directly through Section 02's Country vs. World chart and Section 03's sortable country list rather than pre-written country commentary.
 
 ---
 
@@ -106,7 +105,7 @@ Ten focused interactions (`I-01` through `I-10`, fully specified in *What / Why 
 ### 5.2 Three-Layer Annotation & Transparency Architecture
 Detailed in [05-annotations-and-transparency.md](./05-annotations-and-transparency.md), annotations operate across three cohesive layers:
 1. **Context:** Plain-English vaccine descriptions (`VACCINE_COPY`), subtle `2020–2021` pandemic shading, three dynamically calculated story takeaway cards, and explicit `(2024)` historical tags on `Polio`.
-2. **Emphasis:** Consistent `90%` global goal rules and bar ticks, direct endpoint callout (`85% (2025)`), world-average ticks on all 9 country progress bars, and an automated plain-English verdict banner (*"In 2025, about 94 out of 100 babies in United States received…"*).
+2. **Emphasis:** Consistent `90%` global goal rules and bar ticks, direct endpoint callout (`85% (2025)`), world-average ticks on all 9 country progress bars, and selective hoverable glossary tooltips for key public-health and data terms.
 3. **Source Transparency:** Full WHO/UNICEF + UN WPP + OWID attribution with snapshot date (`2026-12-07`), explicit non-interpolation disclosure, verified WHO primary policy references (IA2030 `90%` target and WHO measles `95%` two-dose guidance), and disciplined non-causal framing.
 
 ---
