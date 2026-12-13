@@ -136,8 +136,8 @@ export const VACCINE_COPY: VaccineCopy[] = [
       "Injectable polio dose added to routine childhood schedules worldwide starting in 2015 to support polio eradication.",
     citation: "WHO, 2026b; WHO & UNICEF, 2026b",
     citationId: "ref-who-polio",
-    color: "#334155", // 10.35:1 on white (Cool Slate)
-    colorSoft: "rgba(51, 65, 85, 0.12)",
+    color: "#2563EB", // 5.17:1 on white (Sapphire Blue)
+    colorSoft: "rgba(37, 99, 235, 0.12)",
     goalLabel: "Global goal: 90%",
     goalPct: 90,
     isMain: false,
