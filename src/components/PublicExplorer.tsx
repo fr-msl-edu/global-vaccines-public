@@ -1194,6 +1194,12 @@ export function PublicExplorer({
           Source: WHO &amp; UNICEF (2026); UN WPP (2024), processed by Our World in Data · Data
           released July 15, 2026 (OWID updated Oct 5, 2026) ·{" "}
           <TermTip {...PUBLIC_GLOSSARY.wuenic}>WUENIC 2025</TermTip> (9,473 × 12 / 85,257 obs.)
+          {meta.lastSyncedAt && (
+            <>
+              {" "}
+              · <strong>{meta.lastSyncedSource ?? "Synced"}:</strong> {meta.lastSyncedAt}
+            </>
+          )}
         </p>
         <button
           type="button"

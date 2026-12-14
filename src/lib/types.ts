@@ -18,6 +18,8 @@ export interface AntigenMeta {
 export interface MetaPayload {
   snapshotDate: string;
   owidLastUpdated: string;
+  lastSyncedAt?: string;
+  lastSyncedSource?: string;
   citation: string;
   methodNote: string;
   yearMin: number;
